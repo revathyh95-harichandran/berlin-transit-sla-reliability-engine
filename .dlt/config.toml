@@ -8,3 +8,8 @@ log_level = "WARNING"
 [normalize]
 # Keep column names in plain snake_case (e.g. poll_slot_utc).
 naming = "snake_case"
+
+[load]
+# Empty the scratch tables (the *_STAGING schema) after every load. Like clearing the sorting tray
+# after each delivery round: future table-layout changes then never hit leftover rows.
+truncate_staging_dataset = true
