@@ -24,7 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -35,7 +35,16 @@ DEFAULT_RUN_RESULTS = REPO_ROOT / "dbt_project" / "target" / "run_results.json"
 DEFAULT_OUTPUT = REPO_ROOT / "logs" / "pipeline_health.json"
 
 BERLIN_TZ = ZoneInfo("Europe/Berlin")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+# Collector coverage: how many 15-minute poll slots were collected, as a share of the slots that
+# should exist. Think of a bus timetable: 96 departures a day on the 15-minute line. If only 60 buses
+# showed up, the line ran at 62.5 %.
+SLOT_MINUTES = 15
+COVERAGE_HISTORY_DAYS = 7
+COVERAGE_AMBER_BELOW_PCT = 70.0
+COVERAGE_RED_BELOW_PCT = 30.0
+COVERAGE_NOT_AVAILABLE = "NOT_CHECKED"
 
 # Traffic-light colours. NOT_CHECKED means "this run did not look at that stage" (for example the
 # collector runs in its own workflow). It never makes the overall status worse.
@@ -211,11 +220,151 @@ def _format_timestamps(now_utc: datetime) -> dict[str, str]:
     }
 
 
+def parse_dbt_show_json(text: str) -> list[dict[str, Any]] | None:
+    """Pull the result rows out of the text that `dbt show --output json` printed.
+
+    dbt can print log lines around the answer, like a cashier's receipt with the adverts printed
+    above it. So we look for the one JSON object that has a "show" list with the rows in it.
+    Returns None when no such object exists (the query failed or dbt printed nothing useful).
+    """
+    candidates: list[Any] = []
+    try:
+        candidates.append(json.loads(text))
+    except json.JSONDecodeError:
+        # Not one clean JSON document, so check each line on its own.
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped.startswith("{"):
+                continue
+            try:
+                candidates.append(json.loads(stripped))
+            except json.JSONDecodeError:
+                continue
+
+    for payload in candidates:
+        if isinstance(payload, Mapping) and isinstance(payload.get("show"), list):
+            return [row for row in payload["show"] if isinstance(row, Mapping)]
+    return None
+
+
+def slots_in_berlin_day(day: date) -> int:
+    """How many 15-minute slots a Berlin calendar day has (96 on a normal day).
+
+    The day starts at local midnight and ends at the next local midnight. Measuring the gap in
+    real time handles the two clock-change days (92 or 100 slots) without a special case.
+    """
+    start_utc = datetime(day.year, day.month, day.day, tzinfo=BERLIN_TZ).astimezone(timezone.utc)
+    next_day = day + timedelta(days=1)
+    end_utc = datetime(next_day.year, next_day.month, next_day.day, tzinfo=BERLIN_TZ).astimezone(timezone.utc)
+    return int((end_utc - start_utc).total_seconds() // (SLOT_MINUTES * 60))
+
+
+def _coverage_status(pct: float) -> str:
+    """Traffic-light colour for one coverage percentage."""
+    if pct < COVERAGE_RED_BELOW_PCT:
+        return RED
+    if pct < COVERAGE_AMBER_BELOW_PCT:
+        return AMBER
+    return GREEN
+
+
+def build_coverage_section(rows: Sequence[Mapping[str, Any]] | None, now_utc: datetime) -> dict[str, Any]:
+    """Turn per-day slot counts into the coverage block of the health report.
+
+    Each row is one Berlin day with the number of distinct 15-minute slots where at least one
+    station answered (status ok or ok_empty). Duplicate polls from overlapping shifts are removed
+    in SQL before this step (see orchestration/coverage_query.sql), so each slot is counted once.
+
+    The traffic light uses the last COMPLETED day only, because today is still filling up.
+    Today is shown separately, measured against the slots that have happened so far.
+    """
+    if rows is None:
+        return {
+            "status": COVERAGE_NOT_AVAILABLE,
+            "reason": "Coverage was not read in this run, so the collector coverage was not checked.",
+        }
+
+    slots_by_day: dict[date, int] = {}
+    for row in rows:
+        try:
+            day = date.fromisoformat(str(row.get("poll_date_berlin", ""))[:10])
+            slots_by_day[day] = int(float(row.get("slots_collected", 0)))
+        except (TypeError, ValueError):
+            continue
+
+    now_berlin = now_utc.astimezone(BERLIN_TZ)
+    today = now_berlin.date()
+
+    def _day_entry(day: date) -> dict[str, Any]:
+        expected = slots_in_berlin_day(day)
+        collected = min(slots_by_day.get(day, 0), expected)
+        return {
+            "date": day.isoformat(),
+            "slots_collected": collected,
+            "slots_expected": expected,
+            "coverage_pct": round(100.0 * collected / expected, 1) if expected else 0.0,
+        }
+
+    last_7_completed = [_day_entry(today - timedelta(days=offset))
+                        for offset in range(COVERAGE_HISTORY_DAYS, 0, -1)]
+
+    # Today: slots that have already started, for example 10:07 Berlin = 00:00 to 10:00 = 41 slots.
+    minutes_today = now_berlin.hour * 60 + now_berlin.minute
+    slots_elapsed = min(minutes_today // SLOT_MINUTES + 1, slots_in_berlin_day(today))
+    today_collected = min(slots_by_day.get(today, 0), slots_elapsed)
+    today_entry = {
+        "date": today.isoformat(),
+        "slots_collected": today_collected,
+        "slots_elapsed_so_far": slots_elapsed,
+        "coverage_pct_of_elapsed": round(100.0 * today_collected / slots_elapsed, 1) if slots_elapsed else 0.0,
+        "is_partial_day": True,
+    }
+
+    yesterday = last_7_completed[-1]
+    pct = yesterday["coverage_pct"]
+    status = _coverage_status(pct)
+    if status == GREEN:
+        reason = f"Collector coverage on {yesterday['date']} was {pct} % of the expected slots."
+    else:
+        reason = (
+            f"Collector coverage on {yesterday['date']} was only {pct} % "
+            f"(AMBER below {COVERAGE_AMBER_BELOW_PCT:g} %, RED below {COVERAGE_RED_BELOW_PCT:g} %). "
+            "Check the collector runs for that day."
+        )
+
+    return {
+        "status": status,
+        "reason": reason,
+        "thresholds_pct": {"amber_below": COVERAGE_AMBER_BELOW_PCT, "red_below": COVERAGE_RED_BELOW_PCT},
+        "last_completed_day": yesterday,
+        "last_7_completed_days": last_7_completed,
+        "today": today_entry,
+    }
+
+
+def apply_coverage_to_upstream(stage: dict[str, Any], coverage: Mapping[str, Any]) -> dict[str, Any]:
+    """Lift the ingestion stage to AMBER or RED when coverage is poor.
+
+    Coverage can only make the stage worse, never better. NOT_CHECKED is treated as "no opinion",
+    so a transform run (which does not look at the collector) still shows a poor collector day.
+    """
+    coverage_status = coverage.get("status")
+    if coverage_status not in (AMBER, RED):
+        return stage
+
+    current_rank = SEVERITY.get(stage["status"], -1)
+    if SEVERITY[coverage_status] > current_rank:
+        stage["status"] = coverage_status
+        stage["reason"] = str(coverage.get("reason", "Collector coverage is low."))
+    return stage
+
+
 def build_health_report(
     run_results: Mapping[str, Any] | None,
     steps: Mapping[str, str],
     refresh_outcome: str = "not_run",
     now_utc: datetime | None = None,
+    coverage: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Combine dbt results and step outcomes into one report dictionary.
 
@@ -224,12 +373,15 @@ def build_health_report(
         steps: outcome per step name, for example {"dbt_run": "success", "dbt_test": "failed"}.
         refresh_outcome: one of REFRESH_OUTCOMES.
         now_utc: the time to stamp on the report (defaults to the current time; tests pass a fixed time).
+        coverage: the block from build_coverage_section(), or None when coverage was not read.
     """
     now = now_utc if now_utc is not None else datetime.now(timezone.utc)
     tests = count_test_results(run_results)
+    coverage_block = dict(coverage) if coverage is not None else build_coverage_section(None, now)
 
+    upstream = apply_coverage_to_upstream(upstream_ingestion_stage(steps), coverage_block)
     stages = {
-        "upstream_ingestion": upstream_ingestion_stage(steps),
+        "upstream_ingestion": upstream,
         "midstream_dbt": midstream_dbt_stage(steps, tests),
         "downstream_bi_refresh": downstream_refresh_stage(refresh_outcome, steps),
     }
@@ -254,6 +406,7 @@ def build_health_report(
     report["dbt_results_generated_at"] = generated_at
     report["stages"] = stages
     report["tests"] = tests
+    report["coverage"] = coverage_block
     return report
 
 
@@ -285,6 +438,17 @@ def _parse_steps(pairs: Sequence[str]) -> dict[str, str]:
     return steps
 
 
+def load_coverage_rows(path: Path | None) -> list[dict[str, Any]] | None:
+    """Read the saved output of the coverage query. Returns None when it is missing or unreadable.
+
+    A missing file is not an error for the whole run: the coverage block then says NOT_CHECKED.
+    """
+    if path is None or not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    return parse_dbt_show_json(text)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Command-line entry point, used by the GitHub Actions transform workflow."""
     parser = argparse.ArgumentParser(description="Write logs/pipeline_health.json for one run.")
@@ -292,6 +456,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--step", action="append", default=[], help="step outcome, e.g. dbt_test=success")
     parser.add_argument("--refresh-outcome", default="not_run", choices=REFRESH_OUTCOMES)
+    parser.add_argument(
+        "--coverage-json", type=Path, default=None,
+        help="saved output of: dbt show --inline \"$(cat orchestration/coverage_query.sql)\" --output json",
+    )
     args = parser.parse_args(argv)
 
     steps = _parse_steps(args.step)
@@ -300,7 +468,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     test_ran = steps.get(STEP_DBT_TEST) in ("success", "failed")
     run_results = load_run_results(args.run_results) if test_ran else None
 
-    report = build_health_report(run_results, steps, args.refresh_outcome)
+    now = datetime.now(timezone.utc)
+    coverage_rows = load_coverage_rows(args.coverage_json)
+    if args.coverage_json is not None and coverage_rows is None:
+        print(f"Coverage: no usable result in {args.coverage_json}, so coverage is NOT_CHECKED.")
+    coverage = build_coverage_section(coverage_rows, now)
+
+    report = build_health_report(run_results, steps, args.refresh_outcome, now_utc=now, coverage=coverage)
     write_health_report(report, args.output)
     print(f"Health: {report['overall_status']} -> {args.output}")
     return 0

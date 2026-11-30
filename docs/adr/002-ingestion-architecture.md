@@ -95,3 +95,33 @@ the size of the job.
 - **Monday 30 November:** re-run the weekend comparison on real weekend data.
 - **After the trial:** if collection continues past the Snowflake trial, revisit the 15-minute frequency, or
   batch several polls per warehouse wake-up.
+
+## 9. Update (2026-11-30): overlapping collector shifts and a healthier API endpoint
+
+After the first week in production I found three problems:
+
+- **Dropped schedules.** GitHub started only 2–4 of the 96 planned 15-minute runs per day. Free scheduled
+  workflows are best effort, and busy minutes such as `:00` are often skipped.
+- **An overloaded endpoint.** `v6.vbb.transport.rest` answered half of my test requests with HTTP 503 after
+  30 seconds. The sister endpoint `v6.bvg.transport.rest` (same open-source project, same JSON shape, same stop
+  IDs, S-Bahn included) answered in about 0.2 seconds.
+- **A hidden result cap.** Both endpoints return at most 50 departures unless `results` is set. At
+  Alexanderplatz the next 30 minutes hold about 110 departures, so busy stations were truncated before this
+  date. Real data collected before 2026-11-30 under-counts departures at the busiest stations.
+
+What I changed:
+
+- **Overlapping shifts.** A new run starts every 2 hours at minute `:07` and keeps polling every 15 minutes for
+  about 5.5 hours. Two to three runs overlap, like shift workers whose shifts overlap, so a dropped start or a
+  crashed run is covered by the others. Duplicate polls are harmless because the MERGE key keeps one row.
+- **Hourly saves.** Each run buffers its polls and loads them once per hour at minute `:47`, so overlapping runs
+  share one warehouse wake-up (about 24 instead of 96 per day). A crash or cancellation still saves the buffer.
+- **Primary and fallback endpoint.** BVG is the primary endpoint and VBB is the fallback. Requests ask for
+  `results=500`, each request times out after 15 seconds, and one poll has a 6-minute budget.
+- **Logbook additions.** `vbb_poll_runs` gained `run_id` (part of the key, so overlapping runs keep their own
+  rows), `api_source` (`primary`/`fallback`) and `hit_result_cap`. There is also a new status, `skipped_budget`,
+  for a station that was not reached within the poll budget.
+- **Coverage metric.** Coverage is the share of planned 15-minute slots with at least one successful poll,
+  per Berlin day. Below 70 % the health status turns AMBER, and below 30 % it turns RED.
+- **End of collection.** Collection stops on 2026-12-07, when I disable both workflows. The Snowflake trial has
+  no payment method attached, so it cannot incur charges.

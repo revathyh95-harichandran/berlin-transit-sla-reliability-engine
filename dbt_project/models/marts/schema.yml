@@ -321,7 +321,7 @@ models:
   - name: mart_data_quality
     description: >
       GRAIN: one row per Berlin date x data source (is_synthetic). Collector reliability: polls expected versus
-      logged, coverage % = (ok + ok_empty) / expected (96 polls per station per day), rows received, valid,
+      logged, coverage % = (ok + ok_empty) / expected (one poll per station per slot; 96 slots per finished day, only the slots started so far for today), rows received, valid,
       quarantined and de-duplicated, and quarantine counts by simplified reason. Synthetic rows have no poll columns.
     columns:
       - name: quality_key
@@ -336,7 +336,7 @@ models:
         description: "True for today (Berlin) or later, whose coverage is still growing."
         data_tests: [not_null]
       - name: polls_expected
-        description: "96 polls x number of stations (real data only)."
+        description: "Slots expected (96 per finished day, slots started so far today) x number of stations (real data only)."
       - name: polls_logged
         description: "Polls that wrote a logbook row."
       - name: polls_ok
@@ -345,8 +345,20 @@ models:
         description: "Polls that succeeded with 0 departures (normal at night)."
       - name: polls_error
         description: "Polls that failed after retries."
+      - name: stations_skipped_budget
+        description: "Station polls skipped because the shift ran out of time budget."
+      - name: polls_served_by_fallback
+        description: "Polls answered by the fallback (VBB) endpoint instead of the primary (BVG) one."
+      - name: polls_hit_result_cap
+        description: "Polls where the API returned as many departures as allowed, so results may be cut off."
       - name: coverage_pct
-        description: "100 x (polls_ok + polls_ok_empty) / polls_expected."
+        description: "100 x (polls_ok + polls_ok_empty) / polls_expected. Today is measured against the slots already started, not 96."
+      - name: slots_expected
+        description: "15-minute slots expected: 96 for a finished day, slots already started for today."
+      - name: slots_collected
+        description: "Distinct slots where at least one station answered (ok or ok_empty)."
+      - name: slot_coverage_pct
+        description: "100 x slots_collected / slots_expected. Same definition as the pipeline health check."
       - name: rows_received
         description: "Departures the API returned (real data only)."
       - name: rows_valid

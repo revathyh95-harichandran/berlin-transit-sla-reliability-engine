@@ -1,20 +1,48 @@
 # Scheduled collector: polls VBB departures and Berlin weather every 15 minutes
 # and loads them into Snowflake RAW. Runs in the cloud, so no laptop is needed.
 #
+# Why overlapping shifts (in plain English):
+#   GitHub stopped starting most of the one-run-every-15-minutes schedule on time. Only 2 to 4 runs
+#   a day actually started, instead of 96. So each run is now a long shift instead of a short job:
+#   * Every 2 hours (at 7 minutes past the hour, UTC) a new shift starts.
+#   * Each shift polls every 15 minutes in a loop for up to 5.5 hours (330 minutes), then stops.
+#   * Shifts overlap, so 2 or 3 are always running. If one shift starts late, is skipped or fails,
+#     the others still cover the same 15-minute slots. It works like three guards on overlapping
+#     rotas: when one is ill, the building is still watched.
+#   * Each shift saves its batch to Snowflake about once an hour (at 47 minutes past) and again
+#     when it shuts down, so a crash loses at most one hour of polls.
+#
+# Why duplicates are harmless:
+#   Two shifts can poll the same 15-minute slot. The load uses a MERGE (an "update if it exists,
+#   insert if it does not" step), keyed on station_id + poll_slot_utc for the logbook and on
+#   departure_key + station_id + poll_slot_utc for departures. The second copy therefore updates
+#   the existing row, like two people writing the same name on one guest list: the list still has
+#   one entry per guest. That is also why there is no concurrency group below: overlapping runs
+#   must not cancel or queue each other.
+#
 # Notes:
 #   * GitHub cron runs in UTC. Polling is 24/7, so time zones do not matter here.
-#   * GitHub may start scheduled runs a few minutes late or skip runs at busy times.
-#     Each row stores the real poll time (polled_at_utc), and the 30-minute
-#     departure window covers late starts of up to 15 minutes.
+#   * Each row stores the real poll time (polled_at_utc) and the 15-minute slot it belongs to
+#     (poll_slot_utc), so gaps and late starts stay visible in the coverage report.
 #   * Scheduled workflows only run from the repository's default branch.
+#   * GitHub's hard limit for one job is 6 hours. The job limit below is 345 minutes, so the
+#     330-minute shift and its final flush always finish before GitHub stops the job.
 
 name: collect-transit-data
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Every 2 hours, at 7 minutes past the hour. Each shift lasts 5.5 hours, so 2 to 3 overlap.
+    - cron: "7 */2 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "loop = full 5.5-hour shift (default). single = one quick poll for testing."
+        type: choice
+        options:
+          - loop
+          - single
+        default: loop
       load_bezirke:
         description: "Also (re)load the 12 Bezirk boundaries"
         type: boolean
@@ -24,10 +52,7 @@ on:
         type: boolean
         default: false
 
-# Never run two collectors at the same time; queue the next one instead.
-concurrency:
-  group: collect-transit-data
-  cancel-in-progress: false
+# No concurrency group on purpose. Overlapping shifts are expected and safe (see the notes above).
 
 # The job only needs to read the code.
 permissions:
@@ -36,7 +61,8 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Job limit: the 330-minute shift plus a margin for the final flush. GitHub's hard cap is 6 hours.
+    timeout-minutes: 345
     env:
       SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
       SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
@@ -57,18 +83,30 @@ jobs:
       - name: Install collector dependencies
         run: pip install -r requirements-ingest.txt
 
-      - name: Poll VBB departures
-        run: python -m ingestion.vbb_departures --target prod
-
-      - name: Load Berlin weather
-        # Weather should still load even if VBB had a bad moment.
-        if: ${{ !cancelled() }}
-        run: python -m ingestion.weather --target prod
-
       - name: Load Bezirk boundaries (manual runs only)
+        # One-off loads run first, so they do not wait behind a 5.5-hour shift.
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.load_bezirke }}
         run: python -m ingestion.bezirke --target prod
 
       - name: Load synthetic history (manual runs only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.load_synthetic }}
         run: python -m ingestion.synthetic_history --target prod
+
+      - name: Run a 5.5-hour collector shift (scheduled runs and manual loop runs)
+        # The loop polls every 15 minutes, weather included, and flushes about once an hour.
+        # It runs even if a one-off load above failed, so the data keeps flowing.
+        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.mode == 'loop') }}
+        run: >
+          python -m ingestion.collector_loop --target prod
+          --max-runtime-minutes 330
+          --poll-interval-minutes 15
+          --flush-minute 47
+
+      - name: Poll VBB departures once (manual single-poll test)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'single' }}
+        run: python -m ingestion.vbb_departures --target prod
+
+      - name: Load Berlin weather once (manual single-poll test)
+        # Weather should still load even if VBB had a bad moment.
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.mode == 'single' }}
+        run: python -m ingestion.weather --target prod

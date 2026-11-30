@@ -78,6 +78,24 @@ def pipelines_dir(tmp_path: Path) -> Path:
     return tmp_path / "pipelines"
 
 
+class FakeClock:
+    """A pretend wall clock for tests. Only sleep() moves it forward, so simulated hours take milliseconds."""
+
+    def __init__(self, start: datetime) -> None:
+        self.current = start
+        self.sleeps: list[float] = []
+
+    def now(self) -> datetime:
+        return self.current
+
+    def seconds(self) -> float:
+        return self.current.timestamp()
+
+    def sleep(self, seconds: float) -> None:
+        self.sleeps.append(seconds)
+        self.current = self.current + timedelta(seconds=seconds)
+
+
 def make_mock_client(handler: Callable[[httpx.Request], httpx.Response], base_url: str = "https://test") -> httpx.Client:
     """An httpx client whose requests are answered by `handler` instead of the internet."""
     return httpx.Client(base_url=base_url, transport=httpx.MockTransport(handler))

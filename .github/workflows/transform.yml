@@ -1,6 +1,6 @@
 # Scheduled production transform: builds the Silver and Gold layers in Snowflake every 3 hours.
 #
-# Timing: the collector (collect-transit-data) polls every 15 minutes at :00, :15, :30 and :45.
+# Timing: the collector (collect-transit-data) polls every 15 minutes in overlapping 5.5-hour shifts.
 # This job starts at :20 past every third hour (00:20, 03:20, ... UTC). Power BI uses Import Mode,
 # so 3-hourly freshness is enough and keeps the warehouse asleep most of the day (credit saving).
 #
@@ -105,6 +105,19 @@ jobs:
           fi
           dbt build --target prod --profiles-dir . ${FULL_REFRESH_FLAG}
 
+      - name: Read collector coverage per day (read-only query)
+        # Counts the distinct 15-minute slots collected per Berlin day. It only reads Silver and never changes data.
+        # If this step fails, the health report simply shows coverage as NOT_CHECKED, so the run is not failed.
+        id: coverage
+        if: always() && steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        working-directory: dbt_project
+        run: |
+          dbt show --target prod --profiles-dir . \
+            --inline "$(cat ../orchestration/coverage_query.sql)" \
+            --output json --limit 500 > "${RUNNER_TEMP}/coverage_raw.json" \
+            || echo "::warning title=Coverage unavailable::The coverage query failed. The health report shows coverage as NOT_CHECKED."
+
       - name: Write the pipeline health report
         # Runs even when the build failed, so the health file always says what happened.
         if: always() && steps.gate.outputs.run == 'true'
@@ -113,11 +126,13 @@ jobs:
         run: |
           # The collector is a separate workflow, so its state is not checked here (NOT_CHECKED).
           # There is no Power BI step in this workflow, so the refresh is NOT_CHECKED as well.
+          # The coverage file comes from the step above. A missing file is fine (see health.py).
           python orchestration/health.py \
             --step dlt_ingest=not_checked \
             --step "dbt_run=${BUILD_OUTCOME}" \
             --step "dbt_test=${BUILD_OUTCOME}" \
-            --refresh-outcome not_run
+            --refresh-outcome not_run \
+            --coverage-json "${RUNNER_TEMP}/coverage_raw.json"
 
       - name: Upload the health report
         if: always() && steps.gate.outputs.run == 'true'

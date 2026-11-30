@@ -66,7 +66,7 @@ def test_double_run_creates_no_duplicates(make_raw_departure, polled_at, tmp_db,
     def run_once() -> None:
         client = make_mock_client(lambda request: json_response(payload))
         vbb_departures.run("dev", polled_at=polled_at, client=client, local_db_path=tmp_db,
-                           pipelines_dir=pipelines_dir, sleep=_no_sleep)
+                           pipelines_dir=pipelines_dir, sleep=_no_sleep, run_id="double-run-test")
 
     def counts() -> dict[str, int]:
         with duckdb.connect(str(tmp_db), read_only=True) as con:

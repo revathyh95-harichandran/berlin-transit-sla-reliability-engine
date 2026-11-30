@@ -16,6 +16,8 @@ Run it:
 from __future__ import annotations
 
 import sys
+import time
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -41,8 +43,18 @@ HOURLY_VARIABLES = [
 ]
 
 
-def fetch_weather(client: httpx.Client, start: date, end: date) -> dict[str, Any]:
-    """Download hourly weather for Berlin between two dates (inclusive)."""
+WEATHER_TIMEOUT_SECONDS = 15
+MAX_ATTEMPTS = 3
+
+
+def fetch_weather(client: httpx.Client, start: date, end: date,
+                  sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    """Download hourly weather for Berlin between two dates (inclusive).
+
+    Retries up to 3 times on network errors, rate limits (HTTP 429) and server
+    errors (HTTP 5xx), waiting 1 s, then 2 s between attempts. Other client errors
+    (for example a typo in a parameter) will not fix themselves, so they stop at once.
+    """
     params = {
         "latitude": BERLIN_LATITUDE,
         "longitude": BERLIN_LONGITUDE,
@@ -52,9 +64,29 @@ def fetch_weather(client: httpx.Client, start: date, end: date) -> dict[str, Any
         "timezone": "UTC",
         "wind_speed_unit": "kmh",
     }
-    response = client.get(OPEN_METEO_URL, params=params)
-    response.raise_for_status()
-    return response.json()
+    last_error: Exception | None = None
+    attempts_made = 0
+
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        attempts_made = attempt
+        try:
+            response = client.get(OPEN_METEO_URL, params=params)
+            if response.status_code == 429 or response.status_code >= 500:
+                raise httpx.HTTPStatusError(
+                    f"HTTP {response.status_code}", request=response.request, response=response
+                )
+            response.raise_for_status()
+            return response.json()
+        except (httpx.TransportError, httpx.HTTPStatusError) as error:
+            last_error = error
+            # A 4xx error other than 429 will not fix itself, so stop retrying.
+            if isinstance(error, httpx.HTTPStatusError) and 400 <= error.response.status_code < 500 \
+                    and error.response.status_code != 429:
+                break
+            if attempt < MAX_ATTEMPTS:
+                sleep(2 ** (attempt - 1))
+
+    raise RuntimeError(f"Open-Meteo weather request failed after {attempts_made} attempt(s): {last_error}")
 
 
 def parse_weather(payload: dict[str, Any], fetched_at: datetime,
@@ -108,15 +140,17 @@ def load(pipeline: dlt.Pipeline, rows: list[dict[str, Any]], quarantine: list[di
 
 
 def run(target: str, run_date: date | None = None, client: httpx.Client | None = None,
-        local_db_path: Path | None = None, pipelines_dir: Path | None = None) -> dict[str, int]:
+        local_db_path: Path | None = None, pipelines_dir: Path | None = None,
+        sleep: Callable[[float], None] = time.sleep) -> dict[str, int]:
     """Fetch, validate and load weather for run_date and the day before."""
     run_date = run_date or today_in_berlin()
     fetched_at = utc_now()
     own_client = client is None
     if own_client:
-        client = httpx.Client(timeout=30, headers={"User-Agent": "berlin-transit-sla-collector/1.0"})
+        client = httpx.Client(timeout=WEATHER_TIMEOUT_SECONDS,
+                              headers={"User-Agent": "berlin-transit-sla-collector/1.0"})
     try:
-        payload = fetch_weather(client, run_date - timedelta(days=1), run_date)
+        payload = fetch_weather(client, run_date - timedelta(days=1), run_date, sleep=sleep)
     finally:
         if own_client:
             client.close()

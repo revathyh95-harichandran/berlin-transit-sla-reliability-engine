@@ -137,7 +137,8 @@ models:
   - name: stg_poll_runs
     description: >
       GRAIN: one row per station per 15-minute poll slot (station_id + poll_slot_utc). The collector logbook:
-      ok, ok_empty (nothing leaving, normal at night) or error.
+      ok, ok_empty (nothing leaving, normal at night), skipped_budget (shift ran out of time) or error. When
+      overlapping shifts logged the same slot, the best outcome is kept (ok > ok_empty > skipped_budget > error).
     columns:
       - name: station_id
         description: "The station that was polled."
@@ -158,7 +159,13 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ["ok", "ok_empty", "error"]
+                values: ["ok", "ok_empty", "skipped_budget", "error"]
+      - name: run_id
+        description: "Collector run that logged this poll ('legacy' for rows from before run IDs existed)."
+      - name: api_source
+        description: "Which endpoint answered: primary (BVG), fallback (VBB), or empty when neither answered."
+      - name: hit_result_cap
+        description: "True when the API returned as many departures as the request allowed, so some may be cut off."
       - name: departures_received
         description: "Departures the API returned."
       - name: departures_valid

@@ -205,15 +205,20 @@ Every departure falls in exactly one bucket: cancelled, no realtime, or rated.
 |--------|---------|
 | `quality_key` | Primary key (hash of date + source). |
 | `date`, `is_synthetic`, `is_partial_day` | Day, source, and whether the day is still in progress. |
-| `polls_expected` | 96 polls per station per day x number of stations (real data only). |
-| `polls_logged`, `polls_ok`, `polls_ok_empty`, `polls_error` | What the poll logbook recorded. |
-| `coverage_pct` | `100 x (polls_ok + polls_ok_empty) / polls_expected`. |
+| `polls_expected` | Expected slots x number of stations (real data only). A finished day has 96 slots; today (Berlin) only counts the 15-minute slots that have already started. |
+| `polls_logged`, `polls_ok`, `polls_ok_empty`, `polls_error` | What the poll logbook recorded. When overlapping shifts logged the same station and slot, the best outcome is kept (ok, then ok_empty, then skipped_budget, then error). |
+| `stations_skipped_budget` | Station polls skipped because the shift ran out of time budget (status `skipped_budget`). |
+| `polls_served_by_fallback` | Polls answered by the fallback (VBB) endpoint instead of the primary (BVG) one. |
+| `polls_hit_result_cap` | Polls where the API returned as many departures as allowed, so some may be cut off. |
+| `coverage_pct` | `100 x (polls_ok + polls_ok_empty) / polls_expected`, per station poll. |
+| `slots_expected`, `slots_collected`, `slot_coverage_pct` | Slot view, the same definition as the pipeline health check: a slot counts when at least one station answered (ok or ok_empty). `slot_coverage_pct = 100 x slots_collected / slots_expected`. |
 | `rows_received`, `rows_valid`, `duplicates_dropped` | Row counts from the logbook (real data only). |
 | `rows_quarantined` | Records rejected by the data contract. |
 | `departures_in_silver` | Departures left after de-duplication. |
 | `quarantined_<reason>` | Rejects by simplified reason: missing_planned_time, implausible_delay, out_of_scope_product, bad_coordinates, not_an_object, weather_reading, other. |
 
 Synthetic rows have no poll logbook, so their poll and logbook columns are empty.
+Poll status values are `ok`, `ok_empty`, `skipped_budget` and `error`. DST days have 92 or 100 slots; the model uses 96 for them.
 
 ## 6. Privacy
 
