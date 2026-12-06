@@ -47,6 +47,30 @@ with newest_poll as (  -- noqa: ST03
 
 ),
 
+{% if is_incremental() %}
+    fact_date_totals as (  -- noqa: ST03
+
+        -- Departures per date in the fact; only used by the reconciliation below.
+        select
+            date_key,
+            count(*) as fact_departures
+        from {{ ref('fct_departures') }}
+        group by date_key
+
+    ),
+
+    mart_date_totals as (  -- noqa: ST03
+
+        -- Departures per date already stored in this table; only used by the reconciliation below.
+        select
+            date_key,
+            sum(scheduled_departures) as mart_departures
+        from {{ this }}
+        group by date_key
+
+    ),
+{% endif %}
+
 affected_dates as (  -- noqa: ST03
 
     -- Berlin dates touched by recent polls (or the single backfill day); only used by incremental runs.
@@ -60,27 +84,17 @@ affected_dates as (  -- noqa: ST03
         where recent.last_polled_at_utc >= {{ add_hours('newest_poll.newest_polled_at_utc', '-' ~ var('lookback_hours')) }}
 
         {% if is_incremental() %}
-        union
+            union
 
-        -- Reconciliation: also pick every date whose fact count and mart total disagree (or that
-        -- exists on only one side), so a day missed during a long gap between runs heals itself.
-        select coalesce(fact_totals.date_key, mart_totals.date_key) as date_key
-        from (
-            select
-                date_key,
-                count(*) as fact_departures
-            from {{ ref('fct_departures') }}
-            group by date_key
-        ) as fact_totals
-        full outer join (
-            select
-                date_key,
-                sum(scheduled_departures) as mart_departures
-            from {{ this }}
-            group by date_key
-        ) as mart_totals
-            on fact_totals.date_key = mart_totals.date_key
-        where coalesce(fact_totals.fact_departures, 0) is distinct from coalesce(mart_totals.mart_departures, 0)
+            -- Reconciliation: also pick every date whose fact count and mart total disagree (or that
+            -- exists on only one side), so a day missed during a long gap between runs heals itself.
+            select coalesce(fact_date_totals.date_key, mart_date_totals.date_key) as date_key
+            from fact_date_totals
+            full outer join mart_date_totals
+                on fact_date_totals.date_key = mart_date_totals.date_key
+            where
+                coalesce(fact_date_totals.fact_departures, 0)
+                is distinct from coalesce(mart_date_totals.mart_departures, 0)
         {% endif %}
     {% endif %}
 
