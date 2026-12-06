@@ -27,6 +27,12 @@
     departures polled in the last `lookback_hours`, deletes those whole days from this table and rebuilds
     them from the fact. Older days are not touched, like re-adding only this week's till receipts instead of
     the whole year. --vars '{run_date: ...}' rebuilds that one day; --full-refresh rebuilds everything.
+    Self-healing check: every normal run also compares, per date, the fact row count with the total
+    scheduled_departures already in this table, and rebuilds any date where the two disagree. This covers
+    the case where the pipeline was down longer than `lookback_hours` and a day closed during the gap,
+    like noticing at month end that one day's till receipts never made it into the tally sheet.
+    A date that only exists in this table (gone from the fact) is picked up but not deleted: delete+insert
+    only removes dates that come back with new rows, so that case needs a --full-refresh.
     Known trade-off: peak-hour flags of old days are only refreshed on a full refresh.
 */
 
@@ -52,6 +58,30 @@ affected_dates as (  -- noqa: ST03
         inner join newest_poll
             on recent.is_synthetic = newest_poll.is_synthetic
         where recent.last_polled_at_utc >= {{ add_hours('newest_poll.newest_polled_at_utc', '-' ~ var('lookback_hours')) }}
+
+        {% if is_incremental() %}
+        union
+
+        -- Reconciliation: also pick every date whose fact count and mart total disagree (or that
+        -- exists on only one side), so a day missed during a long gap between runs heals itself.
+        select coalesce(fact_totals.date_key, mart_totals.date_key) as date_key
+        from (
+            select
+                date_key,
+                count(*) as fact_departures
+            from {{ ref('fct_departures') }}
+            group by date_key
+        ) as fact_totals
+        full outer join (
+            select
+                date_key,
+                sum(scheduled_departures) as mart_departures
+            from {{ this }}
+            group by date_key
+        ) as mart_totals
+            on fact_totals.date_key = mart_totals.date_key
+        where coalesce(fact_totals.fact_departures, 0) is distinct from coalesce(mart_totals.mart_departures, 0)
+        {% endif %}
     {% endif %}
 
 ),
