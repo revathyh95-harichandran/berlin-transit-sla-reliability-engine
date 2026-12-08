@@ -1,0 +1,34 @@
+/// Grain: one row per Berlin district (12 Bezirke plus one Unknown row). Row-level security filters this table.
+table dim_bezirk
+
+	column bezirk_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: bezirk_key
+
+	column bezirk_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bezirk_code
+
+	column bezirk_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bezirk_name
+
+	partition dim_bezirk = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "DIM_BEZIRK", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(Lowered, {"bezirk_key", "bezirk_code", "bezirk_name"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"bezirk_key", type text}, {"bezirk_code", type text}, {"bezirk_name", type text}})
+			in
+				Typed

@@ -1,0 +1,157 @@
+/// Grain: one row per Berlin date (real data). Collector reliability scoreboard.
+table mart_data_quality
+
+	column quality_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: quality_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column is_partial_day
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_partial_day
+
+	column polls_expected
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_expected
+
+	column polls_logged
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_logged
+
+	column polls_ok
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_ok
+
+	column polls_ok_empty
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_ok_empty
+
+	column polls_error
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_error
+
+	column stations_skipped_budget
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: stations_skipped_budget
+
+	column polls_served_by_fallback
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_served_by_fallback
+
+	column polls_hit_result_cap
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: polls_hit_result_cap
+
+	column coverage_pct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: coverage_pct
+
+	column slots_expected
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: slots_expected
+
+	column slots_collected
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: slots_collected
+
+	column slot_coverage_pct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: slot_coverage_pct
+
+	column rows_received
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: rows_received
+
+	column rows_valid
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: rows_valid
+
+	column rows_quarantined
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: rows_quarantined
+
+	column duplicates_dropped
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: duplicates_dropped
+
+	column departures_in_silver
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: departures_in_silver
+
+	column quarantined_missing_planned_time
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_missing_planned_time
+
+	column quarantined_implausible_delay
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_implausible_delay
+
+	column quarantined_out_of_scope_product
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_out_of_scope_product
+
+	column quarantined_bad_coordinates
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_bad_coordinates
+
+	column quarantined_not_an_object
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_not_an_object
+
+	column quarantined_weather_reading
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_weather_reading
+
+	column quarantined_other
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quarantined_other
+
+	partition mart_data_quality = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "MART_DATA_QUALITY", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep real data only (the practice dataset is flagged is_synthetic).
+				RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(RealOnly, {"quality_key", "date", "is_partial_day", "polls_expected", "polls_logged", "polls_ok", "polls_ok_empty", "polls_error", "stations_skipped_budget", "polls_served_by_fallback", "polls_hit_result_cap", "coverage_pct", "slots_expected", "slots_collected", "slot_coverage_pct", "rows_received", "rows_valid", "rows_quarantined", "duplicates_dropped", "departures_in_silver", "quarantined_missing_planned_time", "quarantined_implausible_delay", "quarantined_out_of_scope_product", "quarantined_bad_coordinates", "quarantined_not_an_object", "quarantined_weather_reading", "quarantined_other"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"quality_key", type text}, {"date", type date}, {"is_partial_day", type logical}, {"polls_expected", Int64.Type}, {"polls_logged", Int64.Type}, {"polls_ok", Int64.Type}, {"polls_ok_empty", Int64.Type}, {"polls_error", Int64.Type}, {"stations_skipped_budget", Int64.Type}, {"polls_served_by_fallback", Int64.Type}, {"polls_hit_result_cap", Int64.Type}, {"coverage_pct", type number}, {"slots_expected", Int64.Type}, {"slots_collected", Int64.Type}, {"slot_coverage_pct", type number}, {"rows_received", Int64.Type}, {"rows_valid", Int64.Type}, {"rows_quarantined", Int64.Type}, {"duplicates_dropped", Int64.Type}, {"departures_in_silver", Int64.Type}, {"quarantined_missing_planned_time", Int64.Type}, {"quarantined_implausible_delay", Int64.Type}, {"quarantined_out_of_scope_product", Int64.Type}, {"quarantined_bad_coordinates", Int64.Type}, {"quarantined_not_an_object", Int64.Type}, {"quarantined_weather_reading", Int64.Type}, {"quarantined_other", Int64.Type}})
+			in
+				Typed

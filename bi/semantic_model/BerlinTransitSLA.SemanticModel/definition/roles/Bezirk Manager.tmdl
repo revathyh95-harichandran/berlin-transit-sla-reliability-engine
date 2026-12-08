@@ -1,0 +1,5 @@
+/// Demo role: sees one Bezirk only. Change "Mitte" to test another district.
+role 'Bezirk Manager'
+	modelPermission: read
+
+	tablePermission dim_bezirk = dim_bezirk[bezirk_name] = "Mitte"

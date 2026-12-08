@@ -1,0 +1,87 @@
+/// Grain: one row per hour of weather, plus one unknown row (key -1) for hours without a reading.
+table dim_weather_hour
+
+	column weather_hour_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: weather_hour_key
+
+	column hour_utc
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: hour_utc
+
+	column hour_berlin
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: hour_berlin
+
+	column date_berlin
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date_berlin
+
+	column hour_of_day_berlin
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: hour_of_day_berlin
+
+	column weather_condition
+		dataType: string
+		summarizeBy: none
+		sourceColumn: weather_condition
+
+	column temperature_c
+		dataType: double
+		summarizeBy: none
+		sourceColumn: temperature_c
+
+	column precipitation_mm
+		dataType: double
+		summarizeBy: none
+		sourceColumn: precipitation_mm
+
+	column rain_mm
+		dataType: double
+		summarizeBy: none
+		sourceColumn: rain_mm
+
+	column snowfall_cm
+		dataType: double
+		summarizeBy: none
+		sourceColumn: snowfall_cm
+
+	column wind_speed_kmh
+		dataType: double
+		summarizeBy: none
+		sourceColumn: wind_speed_kmh
+
+	column wind_gusts_kmh
+		dataType: double
+		summarizeBy: none
+		sourceColumn: wind_gusts_kmh
+
+	column is_forecast
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_forecast
+
+	partition dim_weather_hour = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "DIM_WEATHER_HOUR", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep real data only (the practice dataset is flagged is_synthetic).
+				RealOnly = Table.SelectRows(Lowered, each [weather_hour_key] = "-1" or [is_synthetic] <> true),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(RealOnly, {"weather_hour_key", "hour_utc", "hour_berlin", "date_berlin", "hour_of_day_berlin", "weather_condition", "temperature_c", "precipitation_mm", "rain_mm", "snowfall_cm", "wind_speed_kmh", "wind_gusts_kmh", "is_forecast"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"weather_hour_key", type text}, {"hour_utc", type datetime}, {"hour_berlin", type datetime}, {"date_berlin", type date}, {"hour_of_day_berlin", Int64.Type}, {"weather_condition", type text}, {"temperature_c", type number}, {"precipitation_mm", type number}, {"rain_mm", type number}, {"snowfall_cm", type number}, {"wind_speed_kmh", type number}, {"wind_gusts_kmh", type number}, {"is_forecast", type logical}})
+			in
+				Typed

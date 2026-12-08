@@ -1,0 +1,39 @@
+/// Grain: one row per line and mode.
+table dim_line
+
+	column line_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: line_key
+
+	column line_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: line_name
+
+	column product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product
+
+	column mode_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: mode_label
+
+	partition dim_line = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "DIM_LINE", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(Lowered, {"line_key", "line_name", "product", "mode_label"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"line_key", type text}, {"line_name", type text}, {"product", type text}, {"mode_label", type text}})
+			in
+				Typed

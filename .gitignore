@@ -62,3 +62,7 @@ docs/study_guide.md
 
 # dbt local user id file
 dbt_project/.user.yml
+
+# Power BI local files (never commit: per-machine settings and cached data)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

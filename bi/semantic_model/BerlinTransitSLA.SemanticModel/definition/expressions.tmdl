@@ -1,0 +1,8 @@
+/// Snowflake account host name. Replace the placeholder with your own (for example myorg-myaccount.snowflakecomputing.com).
+expression SnowflakeServer = "YOUR_ORG-YOUR_ACCOUNT.snowflakecomputing.com" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+/// Warehouse (compute engine) used by the refresh.
+expression SnowflakeWarehouse = "TRANSIT_WH" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+/// Snowflake role used by the refresh. Read-only on the PROD database.
+expression SnowflakeRole = "BI_READER_ROLE" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]

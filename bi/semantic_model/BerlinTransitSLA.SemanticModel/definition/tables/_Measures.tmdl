@@ -1,0 +1,58 @@
+/// Home table for all report measures. The Value column is a hidden placeholder.
+table _Measures
+
+	/// Number of departure events (one planned departure of one trip from one stop). Cancelled and no-realtime departures are included.
+	measure Departures = COUNTROWS(fct_departures)
+		formatString: #,0
+
+	/// Departures that are not cancelled and have a delay value. This is the denominator of the breach rate, as defined in the data dictionary.
+	measure 'Rated departures' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_cancelled] = FALSE(), fct_departures[has_realtime] = TRUE())
+		formatString: #,0
+
+	/// Departures more than 300 seconds (5 minutes) late and not cancelled.
+	measure 'SLA breaches' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_sla_breach] = TRUE())
+		formatString: #,0
+
+	/// SLA breaches divided by rated departures (not cancelled, with realtime data). Same rule as breach_rate in dbt.
+	measure 'SLA breach %' = DIVIDE([SLA breaches], [Rated departures])
+		formatString: 0.0%
+
+	/// Share of rated departures that are NOT SLA breaches (delay of 300 seconds or less). Equals 1 minus SLA breach %; no extra threshold is introduced.
+	measure 'On-time %' = DIVIDE([Rated departures] - [SLA breaches], [Rated departures])
+		formatString: 0.0%
+
+	/// Average delay in minutes over non-cancelled departures with realtime data. Negative means early.
+	measure 'Avg delay (min)' = CALCULATE(AVERAGE(fct_departures[delay_minutes]), fct_departures[is_cancelled] = FALSE(), fct_departures[has_realtime] = TRUE())
+		formatString: 0.00
+
+	/// Departures that VBB marked as cancelled. Counted separately, not as SLA breaches.
+	measure 'Cancelled departures' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_cancelled] = TRUE())
+		formatString: #,0
+
+	/// Cancelled departures divided by all departures.
+	measure 'Cancellation %' = DIVIDE([Cancelled departures], [Departures])
+		formatString: 0.0%
+
+	/// Successful polls (ok plus ok_empty) divided by expected polls. Same definition as coverage_pct in mart_data_quality. Real data only.
+	measure 'Coverage %' = DIVIDE(SUM(mart_data_quality[polls_ok]) + SUM(mart_data_quality[polls_ok_empty]), SUM(mart_data_quality[polls_expected]))
+		formatString: 0.0%
+
+	/// Collected 15-minute slots divided by expected slots (a slot counts when at least one station answered).
+	measure 'Slot coverage %' = DIVIDE(SUM(mart_data_quality[slots_collected]), SUM(mart_data_quality[slots_expected]))
+		formatString: 0.0%
+
+	/// Shows High, Partial, Thin or Outside collection window for the day in the filter. Shows Mixed when several kinds of day are selected.
+	measure 'Day confidence' = SELECTEDVALUE(dim_date[confidence_label], "Mixed")
+
+	/// Fixed text for the weather page so the caveat travels with the visuals.
+	measure 'Weather caveat' = "Low confidence: the weather effect rests on a short collection window and few weather hours."
+
+	column Value
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition _Measures = calculated
+		mode: import
+		source = {1}

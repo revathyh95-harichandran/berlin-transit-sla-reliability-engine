@@ -1,0 +1,111 @@
+/// Grain: one row per departure event (one planned departure of one trip from one stop, seen from one polled station). Real data only. Trip and vehicle hashes are not imported.
+table fct_departures
+
+	column station_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: station_id
+
+	column date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column line_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: line_key
+
+	column stop_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: stop_key
+
+	column bezirk_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: bezirk_key
+
+	column weather_hour_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: weather_hour_key
+
+	column hour_profile_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: hour_profile_key
+
+	column planned_departure_utc
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: planned_departure_utc
+
+	column planned_departure_berlin
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: planned_departure_berlin
+
+	column predicted_departure_berlin
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: predicted_departure_berlin
+
+	column hour_of_day
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+	column last_polled_at_utc
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: last_polled_at_utc
+
+	column delay_seconds
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delay_seconds
+
+	column delay_minutes
+		dataType: double
+		summarizeBy: none
+		sourceColumn: delay_minutes
+
+	column is_cancelled
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_cancelled
+
+	column has_realtime
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: has_realtime
+
+	column is_sla_breach
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_sla_breach
+
+	partition fct_departures = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "FCT_DEPARTURES", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep real data only (the practice dataset is flagged is_synthetic).
+				RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(RealOnly, {"station_id", "date_key", "line_key", "stop_key", "bezirk_key", "weather_hour_key", "hour_profile_key", "planned_departure_utc", "planned_departure_berlin", "predicted_departure_berlin", "hour_of_day", "last_polled_at_utc", "delay_seconds", "delay_minutes", "is_cancelled", "has_realtime", "is_sla_breach"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"station_id", type text}, {"date_key", Int64.Type}, {"line_key", type text}, {"stop_key", type text}, {"bezirk_key", type text}, {"weather_hour_key", type text}, {"hour_profile_key", type text}, {"planned_departure_utc", type datetime}, {"planned_departure_berlin", type datetime}, {"predicted_departure_berlin", type datetime}, {"hour_of_day", Int64.Type}, {"last_polled_at_utc", type datetime}, {"delay_seconds", Int64.Type}, {"delay_minutes", type number}, {"is_cancelled", type logical}, {"has_realtime", type logical}, {"is_sla_breach", type logical}})
+			in
+				Typed

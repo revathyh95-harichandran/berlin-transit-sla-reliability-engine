@@ -1,0 +1,99 @@
+/// Grain: one row per Berlin calendar day. Marked as the date table.
+table dim_date
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column year_number
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year_number
+
+	column month_number
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column day_of_week_name
+		dataType: string
+		sortByColumn: iso_day_number
+		summarizeBy: none
+		sourceColumn: day_of_week_name
+
+	column iso_day_number
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: iso_day_number
+
+	column is_weekend
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_public_holiday
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_public_holiday
+
+	column public_holiday_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: public_holiday_name
+
+	column day_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_type
+
+	/// Day confidence label from the agreed analysis windows: High = Thu 3 to Sat 5 Dec 2026; Partial = 1, 2, 6, 7 Dec 2026; Thin = 24 to 30 Nov 2026.
+	column confidence_label =
+		SWITCH(
+			TRUE(),
+			[date] >= DATE(2026, 12, 3) && [date] <= DATE(2026, 12, 5), "High",
+			[date] >= DATE(2026, 12, 1) && [date] <= DATE(2026, 12, 7), "Partial",
+			[date] >= DATE(2026, 11, 24) && [date] <= DATE(2026, 11, 30), "Thin",
+			"Outside collection window"
+		)
+		dataType: string
+		summarizeBy: none
+		sortByColumn: confidence_sort
+
+	/// Sort order for confidence_label: High, Partial, Thin, then everything else.
+	column confidence_sort =
+		SWITCH(
+			[confidence_label],
+			"High", 1,
+			"Partial", 2,
+			"Thin", 3,
+			4
+		)
+		dataType: int64
+		isHidden
+		summarizeBy: none
+
+	partition dim_date = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "DIM_DATE", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(Lowered, {"date_key", "date", "year_number", "month_number", "day_of_week_name", "iso_day_number", "is_weekend", "is_public_holiday", "public_holiday_name", "day_type"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"date_key", Int64.Type}, {"date", type date}, {"year_number", Int64.Type}, {"month_number", Int64.Type}, {"day_of_week_name", type text}, {"iso_day_number", Int64.Type}, {"is_weekend", type logical}, {"is_public_holiday", type logical}, {"public_holiday_name", type text}, {"day_type", type text}})
+			in
+				Typed

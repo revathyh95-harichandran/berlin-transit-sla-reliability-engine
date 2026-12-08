@@ -1,0 +1,62 @@
+/// Grain: one row per polled station and stop.
+table dim_stop
+
+	column stop_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: stop_key
+
+	column stop_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: stop_id
+
+	column stop_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: stop_name
+
+	column latitude
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column station_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: station_id
+
+	column bezirk_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: bezirk_key
+
+	column bezirk_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bezirk_name
+
+	partition dim_stop = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "DIM_STOP", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(Lowered, {"stop_key", "stop_id", "stop_name", "latitude", "longitude", "station_id", "bezirk_key", "bezirk_name"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"stop_key", type text}, {"stop_id", type text}, {"stop_name", type text}, {"latitude", type number}, {"longitude", type number}, {"station_id", type text}, {"bezirk_key", type text}, {"bezirk_name", type text}})
+			in
+				Typed

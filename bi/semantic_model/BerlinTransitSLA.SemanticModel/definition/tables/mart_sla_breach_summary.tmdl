@@ -1,0 +1,108 @@
+/// Grain: date x hour x Bezirk x line x weather condition. Pre-aggregated by dbt; use it for cross-checks.
+table mart_sla_breach_summary
+
+	column summary_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: summary_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date
+
+	column date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column hour_of_day
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+	column bezirk_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: bezirk_name
+
+	column line_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: line_name
+
+	column mode_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: mode_label
+
+	column weather_condition
+		dataType: string
+		summarizeBy: none
+		sourceColumn: weather_condition
+
+	column day_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: day_type
+
+	column is_peak_hour
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_peak_hour
+
+	column scheduled_departures
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: scheduled_departures
+
+	column cancelled_departures
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: cancelled_departures
+
+	column no_realtime_departures
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: no_realtime_departures
+
+	column rated_departures
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: rated_departures
+
+	column breach_departures
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: breach_departures
+
+	column breach_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: breach_rate
+
+	column avg_delay_minutes
+		dataType: double
+		summarizeBy: none
+		sourceColumn: avg_delay_minutes
+
+	partition mart_sla_breach_summary = m
+		mode: import
+		source =
+			let
+				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+				RawTable = MartsSchema{[Name = "MART_SLA_BREACH_SUMMARY", Kind = "Table"]}[Data],
+				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+				// Keep real data only (the practice dataset is flagged is_synthetic).
+				RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+				// Keep only the columns the model uses (trip hashes and technical keys are left out).
+				Chosen = Table.SelectColumns(RealOnly, {"summary_key", "date", "date_key", "hour_of_day", "bezirk_name", "line_name", "mode_label", "weather_condition", "day_type", "is_peak_hour", "scheduled_departures", "cancelled_departures", "no_realtime_departures", "rated_departures", "breach_departures", "breach_rate", "avg_delay_minutes"}),
+				Typed = Table.TransformColumnTypes(Chosen, {{"summary_key", type text}, {"date", type date}, {"date_key", Int64.Type}, {"hour_of_day", Int64.Type}, {"bezirk_name", type text}, {"line_name", type text}, {"mode_label", type text}, {"weather_condition", type text}, {"day_type", type text}, {"is_peak_hour", type logical}, {"scheduled_departures", Int64.Type}, {"cancelled_departures", Int64.Type}, {"no_realtime_departures", Int64.Type}, {"rated_departures", Int64.Type}, {"breach_departures", Int64.Type}, {"breach_rate", type number}, {"avg_delay_minutes", type number}})
+			in
+				Typed
