@@ -1,12 +1,37 @@
 # Berlin Transit SLA Reliability Engine
 
-Berlin's S-Bahn, U-Bahn, trams and buses publish live departure times, but nobody publishes the history.
-Once a departure has passed, it is gone. So I built a small, cost-free data pipeline that records every
-departure in 24 Berlin stations every 15 minutes, adds the weather for each hour, and turns the result into a
-Power BI report. The report answers three questions: **where** (which line and district), **when** (which
-hour, weekday or weekend) and **why** (is the weather a factor?). The pipeline runs on the free tiers of
-GitHub Actions and Snowflake, keeps all data in the EU (AWS Frankfurt), and checks its own data quality
-before any number reaches the report.
+[![CI](https://github.com/revathyh95-harichandran/berlin-transit-sla-reliability-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/revathyh95-harichandran/berlin-transit-sla-reliability-engine/actions/workflows/ci.yml)
+![Snowflake](https://img.shields.io/badge/Snowflake-EU%20Frankfurt-29B5E8) ![dbt](https://img.shields.io/badge/dbt-incremental-FF694B) ![Power BI](https://img.shields.io/badge/Power%20BI-RLS-F2C811)
+
+**Berlin's live departure API forgets every departure once it has left. I built a pipeline that
+keeps them, so you can finally see which lines, districts and hours miss the 5-minute promise.**
+
+| Power BI report (district manager view, row-level security) | Where the delays are (real data, 3–5 Dec 2026) |
+|---|---|
+| ![Power BI overview](docs/images/rls_bezirk_manager_mitte_overview.png) | ![Top lines by breach rate](reports/charts/02_top_lines_breach_rate.png) |
+
+| Before | After |
+|---|---|
+| Live API only: a departure is gone once it leaves | 128,242 departures stored, every 15 min, 24 stations |
+| "Is the 147 always late?" answered from memory | Line 147: 30.8 % late. Buses = 46 % of departures, 71 % of breaches |
+| No data checks | dbt tests block the Power BI refresh if a number is wrong |
+| Full rebuild on every run | Incremental fact build: 0.17 s instead of 0.77 s, CI cost €0 |
+
+**Stack:** Python (dlt, Pydantic) · Snowflake (AWS eu-central-1) · dbt · DuckDB · Airflow DAG ·
+Power BI (DAX, RLS) · GitHub Actions (pytest, bandit, sqlfluff)
+
+**Privacy:** salted SHA-256 trip IDs, Snowflake masking policy, EU-only storage.
+
+Built by **Revathy Harichandran** · [LinkedIn](https://www.linkedin.com/in/revathy-harichandran) · [GitHub](https://github.com/revathyh95-harichandran)
+
+<details><summary>Full story: what the pipeline does and why</summary>
+
+Berlin's S-Bahn, U-Bahn, trams and buses publish live departure times, but nobody publishes the
+history. This pipeline records every departure in 24 Berlin stations every 15 minutes, adds the
+weather for each hour, and turns the result into a Power BI report that answers **where**,
+**when** and **why**. It runs on the free tiers of GitHub Actions and Snowflake, keeps all data
+in the EU, and checks its own data quality before any number reaches the report.
+</details>
 
 ## Key terms in plain English
 
