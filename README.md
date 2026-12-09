@@ -134,7 +134,9 @@ The Power BI report connects with a read-only reporting login. Its role can read
 else. Trip and vehicle IDs are replaced by salted SHA-256 hashes in the data. A masking policy
 (`PROD.GOVERNANCE.MASK_TECHNICAL_ID`, created in `infra/rbac_masking.sql`) is attached to the two hashed ID columns
 in `PROD.MARTS.FCT_DEPARTURES`. Like a privacy sticker on a bank statement, it shows the real hash to the pipeline
-role and `***MASKED***` to the reporting login. A dbt post-hook re-attaches it on every Snowflake build.
+role and `***MASKED***` to the reporting login, which holds only the reader role. (The policy checks every role
+in the session, so a person who also has an admin role active in the background still sees values.) A dbt
+post-hook re-attaches it whenever the fact table is built in Snowflake.
 Row-level security lets a district
 manager see only their own district. The screenshots below show a district manager's
 view (demo role limited to one district).
