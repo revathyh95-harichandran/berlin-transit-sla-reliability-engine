@@ -1,5 +1,5 @@
 {
-  "config": "{\"version\":\"5.42\",\"themeCollection\":{},\"activeSectionIndex\":0,\"linguisticSchemaSyncVersion\":2,\"objects\":{\"outspacePane\":[{\"properties\":{\"expanded\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]}}",
+  "config": "{\"version\":\"5.42\",\"themeCollection\":{},\"activeSectionIndex\":2,\"linguisticSchemaSyncVersion\":2,\"objects\":{\"outspacePane\":[{\"properties\":{\"expanded\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]}}",
   "layoutOptimization": 0,
   "report": {},
   "sections": [
@@ -49,12 +49,12 @@
           "z": 4000.00
         },
         {
-          "config": "{\"name\":\"7f766f8c7e124b6f9971\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Data quality and coverage\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "config": "{\"name\":\"7f766f8c7e124b6f9971\",\"layouts\":[{\"id\":0,\"position\":{\"x\":22.857142857142858,\"y\":5.714285714285714,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Data quality and coverage\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"22pt\",\"color\":\"#252423\"}}],\"horizontalTextAlignment\":\"center\"}]}}]}}}",
           "filters": "[]",
           "height": 50.00,
           "width": 1240.00,
-          "x": 20.00,
-          "y": 10.00,
+          "x": 22.86,
+          "y": 5.71,
           "z": 0.00
         },
         {
@@ -97,12 +97,12 @@
       "ordinal": 1,
       "visualContainers": [
         {
-          "config": "{\"name\":\"21af3b98da64433885a6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Lines and stops\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "config": "{\"name\":\"21af3b98da64433885a6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":27.142857142857146,\"y\":1.4285714285714286,\"z\":0,\"width\":1240,\"height\":48.57142857142858,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Lines and stops\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"22pt\",\"color\":\"#252423\"}}],\"horizontalTextAlignment\":\"center\"}]}}]}}}",
           "filters": "[]",
-          "height": 50.00,
+          "height": 48.57,
           "width": 1240.00,
-          "x": 20.00,
-          "y": 10.00,
+          "x": 27.14,
+          "y": 1.43,
           "z": 0.00
         },
         {
@@ -291,12 +291,12 @@
           "z": 9000.00
         },
         {
-          "config": "{\"name\":\"128cbad377c24cd1a512\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Line detail (pick a line)\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "config": "{\"name\":\"128cbad377c24cd1a512\",\"layouts\":[{\"id\":0,\"position\":{\"x\":21.42857142857143,\"y\":5.714285714285714,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Line detail (pick a line)\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"22pt\",\"color\":\"#252423\"}}],\"horizontalTextAlignment\":\"center\"}]}}]}}}",
           "filters": "[]",
           "height": 50.00,
           "width": 1240.00,
-          "x": 20.00,
-          "y": 10.00,
+          "x": 21.43,
+          "y": 5.71,
           "z": 0.00
         },
         {
@@ -429,12 +429,12 @@
           "z": 1000.00
         },
         {
-          "config": "{\"name\":\"a91f7c45596a4676be6d\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Time of day and Bezirk\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "config": "{\"name\":\"a91f7c45596a4676be6d\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":1.4285714285714286,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Time of day and Bezirk\",\"textStyle\":{\"fontWeight\":\"bold\",\"fontSize\":\"22pt\",\"color\":\"#252423\"}}],\"horizontalTextAlignment\":\"center\"}]}}]}}}",
           "filters": "[]",
           "height": 50.00,
           "width": 1240.00,
           "x": 20.00,
-          "y": 10.00,
+          "y": 1.43,
           "z": 0.00
         },
         {
