@@ -16,6 +16,8 @@ clean-targets: ["target", "dbt_packages"]
 vars:
   # When set (e.g. --vars '{run_date: 2026-11-20}'), fct_departures rebuilds that Berlin calendar day.
   run_date: null
+  # Snowflake masking policy attached to the hashed trip IDs in fct_departures (created in infra/rbac_masking.sql).
+  technical_id_masking_policy: PROD.GOVERNANCE.MASK_TECHNICAL_ID
   # Secret ingredient mixed into every hashed ID. Set DBT_HASH_SALT in prod; the default is for local dev only.
   hash_salt: "{{ env_var('DBT_HASH_SALT', 'dev-only-salt') }}"
   # SLA rule from ADR-002: a departure is a breach when it is more than 300 seconds (5 minutes) late.

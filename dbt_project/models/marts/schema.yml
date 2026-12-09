@@ -66,9 +66,9 @@ models:
                 to: ref('dim_hour_profile')
                 field: hour_profile_key
       - name: trip_id_hash
-        description: "Salted SHA-256 of the trip ID. Degenerate dimension for counting distinct trips."
+        description: "Salted SHA-256 of the trip ID. Degenerate dimension for counting distinct trips. In Snowflake a masking policy shows ***MASKED*** to every role except TRANSFORM_ROLE (and ACCOUNTADMIN)."
       - name: vehicle_trip_number_hash
-        description: "Salted SHA-256 of the vehicle trip number."
+        description: "Salted SHA-256 of the vehicle trip number. In Snowflake a masking policy shows ***MASKED*** to every role except TRANSFORM_ROLE (and ACCOUNTADMIN)."
       - name: planned_departure_utc
         description: "Planned departure time in UTC."
       - name: planned_departure_berlin
