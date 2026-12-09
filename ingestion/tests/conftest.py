@@ -27,6 +27,18 @@ def fake() -> Faker:
     return instance
 
 
+@pytest.fixture(autouse=True)
+def frozen_retention_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin the clock used by the 14-day retention rule to 25 Nov 2026.
+
+    The test data is dated 24 Nov 2026. Without this, the retention rule compares it with the real
+    date and deletes it once that date is more than 14 days away, like a "best before" check on a
+    sample that never changes. Pinning the clock keeps every test result the same on any day.
+    """
+    monkeypatch.setattr("ingestion.common.utc_now",
+                        lambda: datetime(2026, 11, 25, 12, 0, tzinfo=timezone.utc))
+
+
 @pytest.fixture
 def polled_at() -> datetime:
     """A fixed poll time: Tuesday 24 Nov 2026, 07:05 UTC (08:05 in Berlin)."""
