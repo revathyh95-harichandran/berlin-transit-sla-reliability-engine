@@ -252,6 +252,48 @@ def confidence_label(day: str, slot_coverage_pct: float | None) -> str:
     return "partial"
 
 
+def describe_weather_confidence(by_weather: list[dict[str, Any]]) -> str:
+    """Describe how much the weather breakdown can be trusted, using the real shares.
+
+    Plain English: if almost every departure happened on a dry, calm hour, there is nothing to
+    compare against, so the weather finding is weak. The more departures fall in bad weather,
+    the more useful the comparison becomes.
+
+    Example: if 97.37 % of departures were in clear hours, the note says so in the text.
+    """
+    # Case 1: the weather table is empty, so there is nothing to describe.
+    if not by_weather:
+        return "low (no weather data in the window)"
+
+    # Find the share of departures in clear hours (0 if no clear row exists).
+    clear_row = next((row for row in by_weather if row.get("weather_condition") == "clear"), None)
+    clear_share = float((clear_row or {}).get("share_of_scheduled_pct") or 0)
+
+    # List the other weather conditions that actually had departures.
+    other_rows = [
+        row for row in by_weather
+        if row.get("weather_condition") != "clear" and (row.get("scheduled_departures") or 0) > 0
+    ]
+
+    # Case 2: every departure was in a clear hour, or no other weather had any departures.
+    if clear_share >= 100 or not other_rows:
+        return (
+            "low (every departure in the window fell in a clear hour, "
+            "so no weather comparison is possible)"
+        )
+
+    # Case 3: clear hours dominate (90 % or more), so the comparison is still weak.
+    if clear_share >= 90:
+        return f"low ({clear_share:g} % of departures in the window fell in clear hours)"
+
+    # Case 4: enough bad-weather departures to compare. List each one with its share.
+    other_text = ", ".join(
+        f"{row['weather_condition']} {float(row.get('share_of_scheduled_pct') or 0):g} %"
+        for row in other_rows
+    )
+    return f"medium (clear hours were {clear_share:g} % of departures; other conditions: {other_text})"
+
+
 def add_rates(counts: dict[str, Any]) -> dict[str, Any]:
     """Add the percentage columns to a block of counts.
 
@@ -467,7 +509,7 @@ def build_metrics(results: dict[str, list[dict[str, Any]]], exported_at: datetim
         },
         "peak_hour_definition": "data-driven: top 25 % of hours per day type (PERCENT_RANK >= 0.75) in dim_hour_profile",
         "weather_definition": "snow if snowfall > 0 cm; rain if precipitation >= 0.5 mm; windy if wind >= 30 km/h; else clear",
-        "weather_confidence": "low (almost every hour in the window was clear)",
+        "weather_confidence": describe_weather_confidence(by_weather),
         "slot_length_minutes": 15,
         "slots_per_finished_day": 96,
         "fct_departures_rows_real": fact_rows,

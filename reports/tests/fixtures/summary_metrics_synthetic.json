@@ -1275,7 +1275,7 @@
     "slot_length_minutes": 15,
     "slots_per_finished_day": 96,
     "source": "PROD.MARTS (Gold layer) via the read-only reporting role",
-    "weather_confidence": "low (almost every hour in the window was clear)",
+    "weather_confidence": "low (97.37 % of departures in the window fell in clear hours)",
     "weather_definition": "snow if snowfall > 0 cm; rain if precipitation >= 0.5 mm; windy if wind >= 30 km/h; else clear"
   },
   "peak_vs_off_peak": [

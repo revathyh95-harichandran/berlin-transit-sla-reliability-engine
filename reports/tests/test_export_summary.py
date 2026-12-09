@@ -95,6 +95,54 @@ def test_confidence_labels() -> None:
     assert export.confidence_label("2026-12-06", None) == "partial"
 
 
+def _weather_row(condition: str, scheduled: int, share: float) -> dict:
+    """A small made-up weather row with only the fields the wording function reads."""
+    return {"weather_condition": condition, "scheduled_departures": scheduled, "share_of_scheduled_pct": share}
+
+
+def test_weather_confidence_no_rows() -> None:
+    """With no weather rows at all, the note says there is no weather data."""
+    assert export.describe_weather_confidence([]) == "low (no weather data in the window)"
+
+
+def test_weather_confidence_all_clear() -> None:
+    """When clear hours are 100 % of departures, no weather comparison is possible."""
+    rows = [_weather_row("clear", 1000, 100.0)]
+    assert export.describe_weather_confidence(rows) == (
+        "low (every departure in the window fell in a clear hour, so no weather comparison is possible)"
+    )
+
+
+def test_weather_confidence_clear_but_no_other_departures() -> None:
+    """A zero-departure rain row does not count as bad weather, so the note still says all clear."""
+    rows = [_weather_row("clear", 1000, 95.0), _weather_row("rain", 0, 0.0)]
+    assert export.describe_weather_confidence(rows) == (
+        "low (every departure in the window fell in a clear hour, so no weather comparison is possible)"
+    )
+
+
+def test_weather_confidence_clear_at_least_90_percent() -> None:
+    """Clear hours at 97.37 % stay low confidence and the note quotes the real share."""
+    rows = [_weather_row("clear", 40000, 97.37), _weather_row("rain", 900, 2.19)]
+    assert export.describe_weather_confidence(rows) == (
+        "low (97.37 % of departures in the window fell in clear hours)"
+    )
+
+
+def test_weather_confidence_mixed_weather_is_medium() -> None:
+    """Below 90 % clear, the note is medium and lists each other condition with its share."""
+    rows = [
+        _weather_row("snow", 60, 0.15),
+        _weather_row("rain", 900, 22.5),
+        _weather_row("windy", 120, 3.0),
+        _weather_row("clear", 2920, 74.35),
+    ]
+    assert export.describe_weather_confidence(rows) == (
+        "medium (clear hours were 74.35 % of departures; other conditions: "
+        "snow 0.15 %, rain 22.5 %, windy 3 %)"
+    )
+
+
 def test_clean_row_turns_decimals_and_dates_into_plain_values() -> None:
     """Snowflake returns Decimal and date objects; the JSON needs plain numbers and text."""
     cleaned = export.clean_row({"n": Decimal("12"), "share": Decimal("1.25"), "day": date(2026, 12, 3), "none": None})
