@@ -54,6 +54,10 @@ docs/project_tracker.md
 docs/study_guide.md
 # --- END PUBLIC PORTFOLIO BLOCK ---
 
+# Personal interview preparation and the generated briefing deck stay on my machine
+docs/interview_walkthrough.md
+reports/executive_briefing.pptx
+
 # Loader secrets (credentials stay in environment variables / CI secrets)
 .dlt/secrets.toml
 

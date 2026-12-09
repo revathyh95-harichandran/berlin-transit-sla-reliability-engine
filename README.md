@@ -147,7 +147,7 @@ view (demo role limited to one district).
 
 ## Executive outputs
 
-- `reports/executive_briefing.pptx`: an 11-slide, 16:9 briefing with speaker notes.
+- `reports/build_report.py`: builds the charts and a briefing deck from the summary file (the deck stays on my machine).
 - `reports/charts/`: five PNG charts (on-time and coverage by day, top lines, hour of day, districts, weather).
 - `reports/summary_metrics.json`: the aggregate-only summary the charts and deck are built from.
 
@@ -198,7 +198,7 @@ orchestration/         Airflow DAG, health check, local runner, coverage query
 bi/                    Power BI project (TMDL semantic model, six report pages)
 reports/               Summary export, offline chart and deck builder, tests
 finops/                Cost checks and the ad-hoc versus Gold benchmark
-docs/                  Architecture decision records, data dictionary, runbook, walkthroughs
+docs/                  Architecture decision records, data dictionary, runbook, impact analysis
 ```
 
 ## Documentation
@@ -209,4 +209,3 @@ docs/                  Architecture decision records, data dictionary, runbook, 
 - [Collection runbook](docs/runbook_collection.md)
 - [Power BI guide](bi/README_POWERBI.md)
 - [Before and after impact](docs/before_after_impact.md)
-- [Interview walkthrough](docs/interview_walkthrough.md): the three hardest problems and how I solved them
