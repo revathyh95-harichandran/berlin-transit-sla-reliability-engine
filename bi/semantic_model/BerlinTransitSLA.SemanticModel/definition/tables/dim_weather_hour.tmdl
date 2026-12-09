@@ -1,87 +1,200 @@
 /// Grain: one row per hour of weather, plus one unknown row (key -1) for hours without a reading.
 table dim_weather_hour
+	lineageTag: 33cf1ea5-e6f3-4d10-b9e3-39d6d8c8926a
 
 	column weather_hour_key
 		dataType: string
 		isHidden
+		lineageTag: cf1c055b-2532-45c2-98b8-2ce4d60594cd
 		summarizeBy: none
 		sourceColumn: weather_hour_key
 
 	column hour_utc
 		dataType: dateTime
+		lineageTag: 73ab33fa-dab1-4d94-a9da-772161db843b
 		summarizeBy: none
 		sourceColumn: hour_utc
 
 	column hour_berlin
 		dataType: dateTime
+		lineageTag: 850e4f86-97c6-42bb-ab09-f52a045880da
 		summarizeBy: none
 		sourceColumn: hour_berlin
 
 	column date_berlin
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: 55d7d4d4-a494-44cd-b29d-a4b3f4640640
 		summarizeBy: none
 		sourceColumn: date_berlin
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column hour_of_day_berlin
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 1d1b742a-6628-429d-9f34-a4497907e5c7
+		summarizeBy: sum
 		sourceColumn: hour_of_day_berlin
+
+		annotation SummarizationSetBy = Automatic
 
 	column weather_condition
 		dataType: string
+		lineageTag: a197509f-e5bf-4075-8d59-8658f6a61bab
 		summarizeBy: none
 		sourceColumn: weather_condition
 
 	column temperature_c
 		dataType: double
-		summarizeBy: none
+		lineageTag: 74821760-cafb-4c2e-9b5b-be77774e19ae
+		summarizeBy: sum
 		sourceColumn: temperature_c
+
+		annotation SummarizationSetBy = Automatic
 
 	column precipitation_mm
 		dataType: double
-		summarizeBy: none
+		lineageTag: 5f3213c7-ae6d-49a3-a8bc-9a67dc82ba98
+		summarizeBy: sum
 		sourceColumn: precipitation_mm
+
+		annotation SummarizationSetBy = Automatic
 
 	column rain_mm
 		dataType: double
-		summarizeBy: none
+		lineageTag: faf76bf3-9675-4650-9c04-effbefccf523
+		summarizeBy: sum
 		sourceColumn: rain_mm
+
+		annotation SummarizationSetBy = Automatic
 
 	column snowfall_cm
 		dataType: double
-		summarizeBy: none
+		lineageTag: 9c076465-64c5-429c-8e02-39b7cbdb6305
+		summarizeBy: sum
 		sourceColumn: snowfall_cm
+
+		annotation SummarizationSetBy = Automatic
 
 	column wind_speed_kmh
 		dataType: double
-		summarizeBy: none
+		lineageTag: 1c009f34-c7e7-4439-96a2-981b6a9afc59
+		summarizeBy: sum
 		sourceColumn: wind_speed_kmh
+
+		annotation SummarizationSetBy = Automatic
 
 	column wind_gusts_kmh
 		dataType: double
-		summarizeBy: none
+		lineageTag: cac8cc5a-a6d3-4d76-91f3-68f2dd1de6c9
+		summarizeBy: sum
 		sourceColumn: wind_gusts_kmh
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_forecast
 		dataType: boolean
+		lineageTag: e53a5faf-b935-43f1-94fb-83c2b974ead6
 		summarizeBy: none
 		sourceColumn: is_forecast
+
+	/// Precipitation band from precipitation_mm: Dry, Any precipitation, or Unknown (the unknown-weather row and missing readings).
+	column precipitation_band =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([precipitation_mm]), "Unknown",
+				[precipitation_mm] > 0, "Any precipitation (> 0 mm)",
+				"Dry (0 mm)"
+			)
+		dataType: string
+		lineageTag: ae085022-8085-4399-ac42-7181ed559e27
+		summarizeBy: none
+		sortByColumn: precipitation_band_sort
+
+	/// Sort order for precipitation_band. Built from precipitation_mm, not from the band text, so the sort column does not depend on the column it sorts.
+	column precipitation_band_sort =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([precipitation_mm]), 3,
+				[precipitation_mm] > 0, 2,
+				1
+			)
+		dataType: int64
+		isHidden
+		lineageTag: 53c88504-cdd5-4ae5-aaec-ccc873827b29
+		summarizeBy: none
+
+	/// Temperature band from temperature_c: Below 0, 0 to 5, Above 5 (degrees C), or Unknown.
+	column temperature_band =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([temperature_c]), "Unknown",
+				[temperature_c] < 0, "Below 0 °C",
+				[temperature_c] <= 5, "0–5 °C",
+				"Above 5 °C"
+			)
+		dataType: string
+		lineageTag: b77a4777-528e-43ed-91e8-0271e8fc3c67
+		summarizeBy: none
+		sortByColumn: temperature_band_sort
+
+	/// Sort order for temperature_band. Built from temperature_c, not from the band text.
+	column temperature_band_sort =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([temperature_c]), 4,
+				[temperature_c] < 0, 1,
+				[temperature_c] <= 5, 2,
+				3
+			)
+		dataType: int64
+		isHidden
+		lineageTag: 2aeac874-4d57-4f6c-910f-9f14f892fd8f
+		summarizeBy: none
+
+	/// Wind band from wind_speed_kmh: Calm (under 15), Breezy (15 to under 30), Windy (30 or more), or Unknown.
+	column wind_band =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([wind_speed_kmh]), "Unknown",
+				[wind_speed_kmh] >= 30, "Windy (≥ 30 km/h)",
+				[wind_speed_kmh] >= 15, "Breezy (15–30 km/h)",
+				"Calm (< 15 km/h)"
+			)
+		dataType: string
+		lineageTag: 1f5e2837-25bf-4ebc-a6ed-fa14cee1ffd3
+		summarizeBy: none
+		sortByColumn: wind_band_sort
+
+	/// Sort order for wind_band. Built from wind_speed_kmh, not from the band text.
+	column wind_band_sort =
+			SWITCH(
+				TRUE(),
+				[weather_hour_key] = "-1" || ISBLANK([wind_speed_kmh]), 4,
+				[wind_speed_kmh] >= 30, 3,
+				[wind_speed_kmh] >= 15, 2,
+				1
+			)
+		dataType: int64
+		isHidden
+		lineageTag: 8a7b73cd-d62d-4dc2-9a1f-bcfdd8c1c46d
+		summarizeBy: none
 
 	partition dim_weather_hour = m
 		mode: import
 		source =
-			let
-				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
-				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
-				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
-				RawTable = MartsSchema{[Name = "DIM_WEATHER_HOUR", Kind = "Table"]}[Data],
-				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
-				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
-				// Keep real data only (the practice dataset is flagged is_synthetic).
-				RealOnly = Table.SelectRows(Lowered, each [weather_hour_key] = "-1" or [is_synthetic] <> true),
-				// Keep only the columns the model uses (trip hashes and technical keys are left out).
-				Chosen = Table.SelectColumns(RealOnly, {"weather_hour_key", "hour_utc", "hour_berlin", "date_berlin", "hour_of_day_berlin", "weather_condition", "temperature_c", "precipitation_mm", "rain_mm", "snowfall_cm", "wind_speed_kmh", "wind_gusts_kmh", "is_forecast"}),
-				Typed = Table.TransformColumnTypes(Chosen, {{"weather_hour_key", type text}, {"hour_utc", type datetime}, {"hour_berlin", type datetime}, {"date_berlin", type date}, {"hour_of_day_berlin", Int64.Type}, {"weather_condition", type text}, {"temperature_c", type number}, {"precipitation_mm", type number}, {"rain_mm", type number}, {"snowfall_cm", type number}, {"wind_speed_kmh", type number}, {"wind_gusts_kmh", type number}, {"is_forecast", type logical}})
-			in
-				Typed
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "DIM_WEATHER_HOUR", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep real data only (the practice dataset is flagged is_synthetic).
+					RealOnly = Table.SelectRows(Lowered, each [weather_hour_key] = "-1" or [is_synthetic] <> true),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(RealOnly, {"weather_hour_key", "hour_utc", "hour_berlin", "date_berlin", "hour_of_day_berlin", "weather_condition", "temperature_c", "precipitation_mm", "rain_mm", "snowfall_cm", "wind_speed_kmh", "wind_gusts_kmh", "is_forecast"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"weather_hour_key", type text}, {"hour_utc", type datetime}, {"hour_berlin", type datetime}, {"date_berlin", type date}, {"hour_of_day_berlin", Int64.Type}, {"weather_condition", type text}, {"temperature_c", type number}, {"precipitation_mm", type number}, {"rain_mm", type number}, {"snowfall_cm", type number}, {"wind_speed_kmh", type number}, {"wind_gusts_kmh", type number}, {"is_forecast", type logical}})
+				in
+					Typed
+

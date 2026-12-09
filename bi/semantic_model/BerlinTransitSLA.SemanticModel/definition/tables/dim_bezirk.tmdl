@@ -1,34 +1,39 @@
 /// Grain: one row per Berlin district (12 Bezirke plus one Unknown row). Row-level security filters this table.
 table dim_bezirk
+	lineageTag: d5132330-c1e9-43de-808c-54d3e8640ba5
 
 	column bezirk_key
 		dataType: string
 		isHidden
+		lineageTag: d80d424c-0200-44c7-a158-bcb6d4c2e5b9
 		summarizeBy: none
 		sourceColumn: bezirk_key
 
 	column bezirk_code
 		dataType: string
+		lineageTag: 67cc1a87-e5c9-4082-bd07-05720d8fccfe
 		summarizeBy: none
 		sourceColumn: bezirk_code
 
 	column bezirk_name
 		dataType: string
+		lineageTag: 2b8145c9-511a-4a30-a268-b6287631f77a
 		summarizeBy: none
 		sourceColumn: bezirk_name
 
 	partition dim_bezirk = m
 		mode: import
 		source =
-			let
-				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
-				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
-				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
-				RawTable = MartsSchema{[Name = "DIM_BEZIRK", Kind = "Table"]}[Data],
-				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
-				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
-				// Keep only the columns the model uses (trip hashes and technical keys are left out).
-				Chosen = Table.SelectColumns(Lowered, {"bezirk_key", "bezirk_code", "bezirk_name"}),
-				Typed = Table.TransformColumnTypes(Chosen, {{"bezirk_key", type text}, {"bezirk_code", type text}, {"bezirk_name", type text}})
-			in
-				Typed
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "DIM_BEZIRK", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(Lowered, {"bezirk_key", "bezirk_code", "bezirk_name"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"bezirk_key", type text}, {"bezirk_code", type text}, {"bezirk_name", type text}})
+				in
+					Typed
+

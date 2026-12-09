@@ -3,3 +3,6 @@ role 'Bezirk Manager'
 	modelPermission: read
 
 	tablePermission dim_bezirk = dim_bezirk[bezirk_name] = "Mitte"
+
+	annotation PBI_Id = ab46c3448c9041f8a7beb804cb2a3812
+

@@ -1,0 +1,573 @@
+{
+  "config": "{\"version\":\"5.42\",\"themeCollection\":{},\"activeSectionIndex\":0,\"linguisticSchemaSyncVersion\":2,\"objects\":{\"outspacePane\":[{\"properties\":{\"expanded\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]}}",
+  "layoutOptimization": 0,
+  "report": {},
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Data Quality & Coverage",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "0cdd2a43e675450492b4",
+      "ordinal": 4,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"2020755cef1a40dfb947\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":3000,\"width\":330,\"height\":100,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Coverage %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Coverage %\"},\"Name\":\"_Measures.Coverage %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Coverage %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 330.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 3000.00
+        },
+        {
+          "config": "{\"name\":\"3b0d9bc2c2e8486894be\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":432.8571428571429,\"z\":2000,\"width\":200,\"height\":140,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Days with is_partial_day = true were still collecting when the model was refreshed.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7A4B00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 432.86,
+          "z": 2000.00
+        },
+        {
+          "config": "{\"name\":\"517cd9aa18de4d7bac40\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":447,\"z\":7000,\"width\":1020,\"height\":253,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"mart_data_quality.date\"},{\"queryRef\":\"dim_date.confidence_label\"},{\"queryRef\":\"_Measures.Coverage %\"},{\"queryRef\":\"_Measures.Slot coverage %\"},{\"queryRef\":\"mart_data_quality.polls_expected\"},{\"queryRef\":\"mart_data_quality.polls_ok\"},{\"queryRef\":\"mart_data_quality.polls_error\"},{\"queryRef\":\"mart_data_quality.rows_quarantined\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"q\",\"Entity\":\"mart_data_quality\",\"Type\":0},{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"date\"},\"Name\":\"mart_data_quality.date\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Coverage %\"},\"Name\":\"_Measures.Coverage %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Slot coverage %\"},\"Name\":\"_Measures.Slot coverage %\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"polls_expected\"},\"Name\":\"mart_data_quality.polls_expected\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"polls_ok\"},\"Name\":\"mart_data_quality.polls_ok\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"polls_error\"},\"Name\":\"mart_data_quality.polls_error\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"rows_quarantined\"},\"Name\":\"mart_data_quality.rows_quarantined\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Coverage by day'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 253.00,
+          "width": 1020.00,
+          "x": 240.00,
+          "y": 447.00,
+          "z": 7000.00
+        },
+        {
+          "config": "{\"name\":\"63f5a3fcf73b4a8d809f\",\"layouts\":[{\"id\":0,\"position\":{\"x\":580,\"y\":70,\"z\":4000,\"width\":330,\"height\":100,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Slot coverage %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Slot coverage %\"},\"Name\":\"_Measures.Slot coverage %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Slot coverage %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 330.00,
+          "x": 580.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"7f766f8c7e124b6f9971\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Data quality and coverage\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 1240.00,
+          "x": 20.00,
+          "y": 10.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"8405745390d14a21ba2b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":920,\"y\":70,\"z\":5000,\"width\":330,\"height\":100,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Day confidence\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Day confidence\"},\"Name\":\"_Measures.Day confidence\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Day confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 330.00,
+          "x": 920.00,
+          "y": 70.00,
+          "z": 5000.00
+        },
+        {
+          "config": "{\"name\":\"95ecc0249b4e41d09db5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":185,\"z\":6000,\"width\":1020,\"height\":250,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"projections\":{\"Category\":[{\"queryRef\":\"mart_data_quality.date\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Coverage %\"},{\"queryRef\":\"_Measures.Slot coverage %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"q\",\"Entity\":\"mart_data_quality\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"q\"}},\"Property\":\"date\"},\"Name\":\"mart_data_quality.date\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Coverage %\"},\"Name\":\"_Measures.Coverage %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Slot coverage %\"},\"Name\":\"_Measures.Slot coverage %\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Coverage % and slot coverage % by day'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 250.00,
+          "width": 1020.00,
+          "x": 240.00,
+          "y": 185.00,
+          "z": 6000.00
+        },
+        {
+          "config": "{\"name\":\"c546e0777b004ae9a9ed\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":185.71428571428572,\"z\":1000,\"width\":200,\"height\":140,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf_dq\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'confidence_label (all days shown)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 185.71,
+          "z": 1000.00
+        }
+      ],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Lines & Stops",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "464fa30673424d12aeb0",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"21af3b98da64433885a6\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Lines and stops\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 1240.00,
+          "x": 20.00,
+          "y": 10.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"33dc5d5767e94e51b17a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":3000,\"width\":500,\"height\":330,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_line.line_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}],\"Tooltips\":[{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.SLA breach vs network (pp)\"},{\"queryRef\":\"_Measures.Line SLA breach rank\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"l\",\"Entity\":\"dim_line\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"l\"}},\"Property\":\"line_name\"},\"Name\":\"dim_line.line_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach vs network (pp)\"},\"Name\":\"_Measures.SLA breach vs network (pp)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Line SLA breach rank\"},\"Name\":\"_Measures.Line SLA breach rank\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}],\"categoryAxis\":[{\"properties\":{\"concatenateLabels\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'15 worst lines by SLA breach % (min 100 departures, worst first)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[{\"name\":\"0069e6b95ec145b9b72d\",\"expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Measures\"}},\"Property\":\"Departures\"}},\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Where\":[{\"Condition\":{\"Comparison\":{\"ComparisonKind\":2,\"Left\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"}},\"Right\":{\"Literal\":{\"Value\":\"100L\"}}}}}]},\"type\":\"Advanced\",\"howCreated\":1},{\"name\":\"22ff5c50f14b98eef0a6\",\"expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_line\"}},\"Property\":\"line_name\"}},\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"subquery\",\"Expression\":{\"Subquery\":{\"Query\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_line\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"line_name\"},\"Name\":\"field\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach % (min 100 departures)\"}}}],\"Top\":15}}},\"Type\":2},{\"Name\":\"d\",\"Entity\":\"dim_line\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"line_name\"}}],\"Table\":{\"SourceRef\":{\"Source\":\"subquery\"}}}}}]},\"type\":\"TopN\",\"howCreated\":0}]",
+          "height": 330.00,
+          "width": 500.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 3000.00
+        },
+        {
+          "config": "{\"name\":\"be0fa38b0a504d43a71b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":412,\"z\":5000,\"width\":1020,\"height\":288,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"pivotTable\",\"projections\":{\"Rows\":[{\"queryRef\":\"dim_line.line_name\",\"active\":true},{\"queryRef\":\"dim_stop.stop_name\"}],\"Values\":[{\"queryRef\":\"_Measures.SLA breach %\"},{\"queryRef\":\"_Measures.Avg delay (min)\"},{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"l\",\"Entity\":\"dim_line\",\"Type\":0},{\"Name\":\"s\",\"Entity\":\"dim_stop\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"l\"}},\"Property\":\"line_name\"},\"Name\":\"dim_line.line_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"stop_name\"},\"Name\":\"dim_stop.stop_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"values\":[{\"properties\":{\"backColor\":{\"solid\":{\"color\":{\"expr\":{\"FillRule\":{\"Input\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"_Measures\"}},\"Property\":\"SLA breach %\"}},\"FillRule\":{\"linearGradient2\":{\"min\":{\"color\":{\"Literal\":{\"Value\":\"'#FFFFFF'\"}}},\"max\":{\"color\":{\"Literal\":{\"Value\":\"'#E57373'\"}}},\"nullColoringStrategy\":{\"strategy\":{\"Literal\":{\"Value\":\"'asZero'\"}}}}}}}}}}},\"selector\":{\"data\":[{\"dataViewWildcard\":{\"matchingOption\":1}}],\"metadata\":\"_Measures.SLA breach %\"}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Line x stop (background colour = SLA breach %)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 288.00,
+          "width": 1020.00,
+          "x": 240.00,
+          "y": 412.00,
+          "z": 5000.00
+        },
+        {
+          "config": "{\"name\":\"c897d36670ee4825a29a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":132.85714285714286,\"z\":1000,\"width\":200,\"height\":140,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'High'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 132.86,
+          "z": 1000.00
+        },
+        {
+          "config": "{\"name\":\"e627431ed8454583b5e3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":752,\"y\":70,\"z\":4000,\"width\":508,\"height\":330,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"scatterChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_line.line_name\",\"active\":true}],\"X\":[{\"queryRef\":\"_Measures.Departures\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"l\",\"Entity\":\"dim_line\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"l\"}},\"Property\":\"line_name\"},\"Name\":\"dim_line.line_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures vs SLA breach % per line'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 330.00,
+          "width": 508.00,
+          "x": 752.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"f132d9ba578f47a4a38f\",\"layouts\":[{\"id\":0,\"position\":{\"x\":30.000000000000004,\"y\":360,\"z\":2000,\"width\":200,\"height\":140,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"High-confidence days: Thu 3 - Sat 5 Dec 2026; other days partial or thin.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7A4B00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 30.00,
+          "y": 360.00,
+          "z": 2000.00
+        }
+      ],
+      "width": 1280.00
+    },
+    {
+      "config": "{\"relationships\":[{\"source\":\"32cce8c9272f4bec99a3\",\"target\":\"103ae91426a0469fafb5\",\"type\":3},{\"source\":\"32cce8c9272f4bec99a3\",\"target\":\"19956e12b9d64399ac0a\",\"type\":3},{\"source\":\"19956e12b9d64399ac0a\",\"target\":\"32cce8c9272f4bec99a3\",\"type\":3}]}",
+      "displayName": "Overview",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "4e16302a9fc5433bb48c",
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"0a804503d6634a719061\",\"layouts\":[{\"id\":0,\"position\":{\"x\":412,\"y\":70,\"z\":5000,\"width\":160,\"height\":100,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.On-time %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"On-time %\"},\"Name\":\"_Measures.On-time %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'On-time %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 412.00,
+          "y": 70.00,
+          "z": 5000.00
+        },
+        {
+          "config": "{\"name\":\"0f72f79e71e64524aefb\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":4000,\"width\":160,\"height\":100,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"103ae91426a0469fafb5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":185,\"z\":10000,\"width\":620,\"height\":515,\"tabOrder\":10000}}],\"singleVisual\":{\"visualType\":\"columnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_date.date\",\"active\":true}],\"Series\":[{\"queryRef\":\"dim_date.confidence_label\"}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach % (all days)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"date\"},\"Name\":\"dim_date.date\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach % (all days)\"},\"Name\":\"_Measures.SLA breach % (all days)\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"date\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"dataPoint\":[{\"properties\":{\"fill\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#1B6CA8'\"}}}}}},\"selector\":{\"data\":[{\"scopeId\":{\"Comparison\":{\"ComparisonKind\":0,\"Left\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_date\"}},\"Property\":\"confidence_label\"}},\"Right\":{\"Literal\":{\"Value\":\"'High'\"}}}}}]}},{\"properties\":{\"fill\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#F2A900'\"}}}}}},\"selector\":{\"data\":[{\"scopeId\":{\"Comparison\":{\"ComparisonKind\":0,\"Left\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_date\"}},\"Property\":\"confidence_label\"}},\"Right\":{\"Literal\":{\"Value\":\"'Partial'\"}}}}}]}},{\"properties\":{\"fill\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#8C8C8C'\"}}}}}},\"selector\":{\"data\":[{\"scopeId\":{\"Comparison\":{\"ComparisonKind\":0,\"Left\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_date\"}},\"Property\":\"confidence_label\"}},\"Right\":{\"Literal\":{\"Value\":\"'Thin'\"}}}}}]}},{\"properties\":{\"fill\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#C8C8C8'\"}}}}}},\"selector\":{\"data\":[{\"scopeId\":{\"Comparison\":{\"ComparisonKind\":0,\"Left\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_date\"}},\"Property\":\"confidence_label\"}},\"Right\":{\"Literal\":{\"Value\":\"'Outside collection window'\"}}}}}]}}],\"legend\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"position\":{\"expr\":{\"Literal\":{\"Value\":\"'Top'\"}}}}}],\"categoryAxis\":[{\"properties\":{\"axisType\":{\"expr\":{\"Literal\":{\"Value\":\"'Categorical'\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by day (all days, coloured by data confidence)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 515.00,
+          "width": 620.00,
+          "x": 240.00,
+          "y": 185.00,
+          "z": 10000.00
+        },
+        {
+          "config": "{\"name\":\"17b53e5fb1214a7cb2ae\",\"layouts\":[{\"id\":0,\"position\":{\"x\":756,\"y\":70,\"z\":7000,\"width\":160,\"height\":100,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Avg delay (min)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Avg delay (min)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 756.00,
+          "y": 70.00,
+          "z": 7000.00
+        },
+        {
+          "config": "{\"name\":\"19956e12b9d64399ac0a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":280,\"z\":2000,\"width\":200,\"height\":80,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.day_type\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"day_type\"},\"Name\":\"dim_date.day_type\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Day type'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 80.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 280.00,
+          "z": 2000.00
+        },
+        {
+          "config": "{\"name\":\"2f288709bb3d41bca860\",\"layouts\":[{\"id\":0,\"position\":{\"x\":872,\"y\":185,\"z\":11000,\"width\":388,\"height\":515,\"tabOrder\":11000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_line.mode_label\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"l\",\"Entity\":\"dim_line\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"l\"}},\"Property\":\"mode_label\"},\"Name\":\"dim_line.mode_label\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by mode'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 515.00,
+          "width": 388.00,
+          "x": 872.00,
+          "y": 185.00,
+          "z": 11000.00
+        },
+        {
+          "config": "{\"name\":\"32cce8c9272f4bec99a3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":100,\"z\":1000,\"width\":200,\"height\":140,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'High'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 100.00,
+          "z": 1000.00
+        },
+        {
+          "config": "{\"name\":\"5c87abe7d0f8426daddc\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1100,\"y\":70,\"z\":9000,\"width\":160,\"height\":100,\"tabOrder\":9000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Day confidence\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Day confidence\"},\"Name\":\"_Measures.Day confidence\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Day confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 1100.00,
+          "y": 70.00,
+          "z": 9000.00
+        },
+        {
+          "config": "{\"name\":\"7eb0b2aa5bc14124ba3f\",\"layouts\":[{\"id\":0,\"position\":{\"x\":928,\"y\":70,\"z\":8000,\"width\":160,\"height\":100,\"tabOrder\":8000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Cancellation %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Cancellation %\"},\"Name\":\"_Measures.Cancellation %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Cancellation %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 928.00,
+          "y": 70.00,
+          "z": 8000.00
+        },
+        {
+          "config": "{\"name\":\"b681142340414eaf976f\",\"layouts\":[{\"id\":0,\"position\":{\"x\":584,\"y\":70,\"z\":6000,\"width\":160,\"height\":100,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 584.00,
+          "y": 70.00,
+          "z": 6000.00
+        },
+        {
+          "config": "{\"name\":\"cd28ba389c5a44ea8197\",\"layouts\":[{\"id\":0,\"position\":{\"x\":0,\"y\":0,\"z\":0,\"width\":1280,\"height\":41.42857142857143,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Overview title\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Overview title\"},\"Name\":\"_Measures.Overview title\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 41.43,
+          "width": 1280.00,
+          "x": 0.00,
+          "y": 0.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"f1c4a784a40a4027838d\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":405.7142857142857,\"z\":3000,\"width\":200,\"height\":140,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"High-confidence days: Thu 3 - Sat 5 Dec 2026; other days partial or thin. Default filter is High; clear the slicer to see every day.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7a4b00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 405.71,
+          "z": 3000.00
+        }
+      ],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Line Detail",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "71503b6e9b834dfc9894",
+      "ordinal": 5,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"117cbea6c3044f77af94\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1100,\"y\":70,\"z\":9000,\"width\":160,\"height\":100,\"tabOrder\":9000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Line rank label\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Line rank label\"},\"Name\":\"_Measures.Line rank label\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Line SLA breach rank'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 1100.00,
+          "y": 70.00,
+          "z": 9000.00
+        },
+        {
+          "config": "{\"name\":\"128cbad377c24cd1a512\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Line detail (pick a line)\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 1240.00,
+          "x": 20.00,
+          "y": 10.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"2ec952c1bd0947bdb1c2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":248.57142857142858,\"z\":2000,\"width\":200,\"height\":140,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'High'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 248.57,
+          "z": 2000.00
+        },
+        {
+          "config": "{\"name\":\"407927482a314fa39e73\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":185,\"z\":10000,\"width\":500,\"height\":515,\"tabOrder\":10000}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_date.date\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Avg delay (min)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"date\"},\"Name\":\"dim_date.date\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"categoryAxis\":[{\"properties\":{\"axisType\":{\"expr\":{\"Literal\":{\"Value\":\"'Categorical'\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Avg delay (min) by day'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 515.00,
+          "width": 500.00,
+          "x": 240.00,
+          "y": 185.00,
+          "z": 10000.00
+        },
+        {
+          "config": "{\"name\":\"65193b6202c946e5b79c\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":442.8571428571429,\"z\":3000,\"width\":200,\"height\":140,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"High-confidence days: Thu 3 - Sat 5 Dec 2026; other days partial or thin.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7A4B00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 442.86,
+          "z": 3000.00
+        },
+        {
+          "config": "{\"name\":\"685629f17e4a4b1eadee\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":4000,\"width\":160,\"height\":100,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"73b1a35d63f142218cab\",\"layouts\":[{\"id\":0,\"position\":{\"x\":412,\"y\":70,\"z\":5000,\"width\":160,\"height\":100,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach %'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 412.00,
+          "y": 70.00,
+          "z": 5000.00
+        },
+        {
+          "config": "{\"name\":\"a526e149998446e9b554\",\"layouts\":[{\"id\":0,\"position\":{\"x\":928,\"y\":70,\"z\":8000,\"width\":160,\"height\":100,\"tabOrder\":8000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Line gap label\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Line gap label\"},\"Name\":\"_Measures.Line gap label\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"20D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach vs network (pp)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 928.00,
+          "y": 70.00,
+          "z": 8000.00
+        },
+        {
+          "config": "{\"name\":\"b196c252336a432c8508\",\"layouts\":[{\"id\":0,\"position\":{\"x\":756,\"y\":70,\"z\":7000,\"width\":160,\"height\":100,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.P90 delay (min)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"P90 delay (min)\"},\"Name\":\"_Measures.P90 delay (min)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'P90 delay (min)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 756.00,
+          "y": 70.00,
+          "z": 7000.00
+        },
+        {
+          "config": "{\"name\":\"b3463e920ee4451896cf\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":134.2857142857143,\"z\":1000,\"width\":200,\"height\":70,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_line.line_name\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"l\",\"Entity\":\"dim_line\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"l\"}},\"Property\":\"line_name\"},\"Name\":\"dim_line.line_name\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"'Dropdown'\"}}}}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"strictSingleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_line\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"line_name\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'1'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Pick a line'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 70.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 134.29,
+          "z": 1000.00
+        },
+        {
+          "config": "{\"name\":\"d8ebce5e27e6412ab34a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":752,\"y\":185,\"z\":11000,\"width\":508,\"height\":515,\"tabOrder\":11000}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_stop.stop_name\"},{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.SLA breach %\"},{\"queryRef\":\"_Measures.Avg delay (min)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"dim_stop\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"stop_name\"},\"Name\":\"dim_stop.stop_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"}}}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Stops on this line'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 515.00,
+          "width": 508.00,
+          "x": 752.00,
+          "y": 185.00,
+          "z": 11000.00
+        },
+        {
+          "config": "{\"name\":\"f48f2ad1ea0c470db421\",\"layouts\":[{\"id\":0,\"position\":{\"x\":584,\"y\":70,\"z\":6000,\"width\":160,\"height\":100,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Avg delay (min)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"24D\"}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Avg delay (min)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 100.00,
+          "width": 160.00,
+          "x": 584.00,
+          "y": 70.00,
+          "z": 6000.00
+        }
+      ],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Time of Day & Bezirk",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "7ec82121347943d69530",
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"1a836ae8b86c4f99bd65\",\"layouts\":[{\"id\":0,\"position\":{\"x\":892,\"y\":70,\"z\":4000,\"width\":368,\"height\":330,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_hour_profile.peak_label\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"h\",\"Entity\":\"dim_hour_profile\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"peak_label\"},\"Name\":\"dim_hour_profile.peak_label\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"peak_label\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % in peak vs off-peak hours'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 330.00,
+          "width": 368.00,
+          "x": 892.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"24e7556a202f454ea669\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":360,\"z\":2000,\"width\":200,\"height\":140,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"High-confidence days: Thu 3 - Sat 5 Dec 2026; other days partial or thin.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7A4B00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 360.00,
+          "z": 2000.00
+        },
+        {
+          "config": "{\"name\":\"97628987bce24121bc1b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":137.14285714285714,\"z\":1000,\"width\":200,\"height\":140,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'High'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 137.14,
+          "z": 1000.00
+        },
+        {
+          "config": "{\"name\":\"a91f7c45596a4676be6d\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":1240,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Time of day and Bezirk\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 1240.00,
+          "x": 20.00,
+          "y": 10.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"e0a54435c1a640b18fa2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":3000,\"width\":640,\"height\":330,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"lineClusteredColumnComboChart\",\"projections\":{\"Category\":[{\"queryRef\":\"fct_departures.hour_of_day\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Departures\"}],\"Y2\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"f\",\"Entity\":\"fct_departures\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"f\"}},\"Property\":\"hour_of_day\"},\"Name\":\"fct_departures.hour_of_day\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}]},\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures (columns) and SLA breach % (line) by hour'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 330.00,
+          "width": 640.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 3000.00
+        },
+        {
+          "config": "{\"name\":\"ee7720d22870456e9b9e\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":412,\"z\":5000,\"width\":1020,\"height\":288,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_bezirk.bezirk_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"b\",\"Entity\":\"dim_bezirk\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"b\"}},\"Property\":\"bezirk_name\"},\"Name\":\"dim_bezirk.bezirk_name\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"}],\"OrderBy\":[{\"Direction\":2,\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}],\"categoryAxis\":[{\"properties\":{\"concatenateLabels\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by Bezirk'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 288.00,
+          "width": 1020.00,
+          "x": 240.00,
+          "y": 412.00,
+          "z": 5000.00
+        }
+      ],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Weather (low confidence)",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "bf93e5fb6aea499aa8c5",
+      "ordinal": 3,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"051569fe992b8cf10576\",\"layouts\":[{\"id\":0,\"position\":{\"x\":926,\"y\":70,\"z\":6000,\"width\":334,\"height\":300,\"tabOrder\":6000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.wind_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}],\"Tooltips\":[{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.Rated departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"wind_band\"},\"Name\":\"dim_weather_hour.wind_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Rated departures\"},\"Name\":\"_Measures.Rated departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"wind_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by wind band (low confidence)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 300.00,
+          "width": 334.00,
+          "x": 926.00,
+          "y": 70.00,
+          "z": 6000.00
+        },
+        {
+          "config": "{\"name\":\"1e7889a6161002b07857\",\"layouts\":[{\"id\":0,\"position\":{\"x\":583,\"y\":70,\"z\":5000,\"width\":333,\"height\":300,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.temperature_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}],\"Tooltips\":[{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.Rated departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"temperature_band\"},\"Name\":\"dim_weather_hour.temperature_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Rated departures\"},\"Name\":\"_Measures.Rated departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"temperature_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by temperature band (low confidence)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 300.00,
+          "width": 333.00,
+          "x": 583.00,
+          "y": 70.00,
+          "z": 5000.00
+        },
+        {
+          "config": "{\"name\":\"4d6ed9d798244abab456\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":70,\"z\":4000,\"width\":333,\"height\":300,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.precipitation_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.SLA breach %\"}],\"Tooltips\":[{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.Rated departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"},\"Name\":\"dim_weather_hour.precipitation_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"SLA breach %\"},\"Name\":\"_Measures.SLA breach %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Rated departures\"},\"Name\":\"_Measures.Rated departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'SLA breach % by precipitation band (low confidence)'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 300.00,
+          "width": 333.00,
+          "x": 240.00,
+          "y": 70.00,
+          "z": 4000.00
+        },
+        {
+          "config": "{\"name\":\"55f4524d0162ab5594a1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":754,\"y\":380,\"z\":9000,\"width\":247,\"height\":320,\"tabOrder\":9000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.temperature_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"temperature_band\"},\"Name\":\"dim_weather_hour.temperature_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"temperature_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures per temperature band'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.00,
+          "width": 247.00,
+          "x": 754.00,
+          "y": 380.00,
+          "z": 9000.00
+        },
+        {
+          "config": "{\"name\":\"5d6c3501106a41f8853a\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":150,\"z\":2000,\"width\":200,\"height\":140,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.confidence_label\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"},\"Name\":\"dim_date.confidence_label\"}]},\"syncGroup\":{\"groupName\":\"conf\",\"fieldChanges\":true,\"filterChanges\":true},\"drillFilterOtherVisuals\":true,\"objects\":{\"data\":[{\"properties\":{}}],\"header\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"general\":[{\"properties\":{\"filter\":{\"filter\":{\"Version\":2,\"From\":[{\"Name\":\"d\",\"Entity\":\"dim_date\",\"Type\":0}],\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"d\"}},\"Property\":\"confidence_label\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"'High'\"}}]]}}}]}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Data confidence'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 150.00,
+          "z": 2000.00
+        },
+        {
+          "config": "{\"name\":\"77cdcdc2d6124c7da024\",\"layouts\":[{\"id\":0,\"position\":{\"x\":430,\"y\":10,\"z\":1000,\"width\":830,\"height\":50,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Weather caveat\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Weather caveat\"},\"Name\":\"_Measures.Weather caveat\"}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#B00020'\"}}}}}}}],\"categoryLabels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 830.00,
+          "x": 430.00,
+          "y": 10.00,
+          "z": 1000.00
+        },
+        {
+          "config": "{\"name\":\"78a69b9b7fcf4a3e816b\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":420,\"z\":3000,\"width\":200,\"height\":140,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"High-confidence days: Thu 3 - Sat 5 Dec 2026; other days partial or thin.\",\"textStyle\":{\"fontSize\":\"10pt\",\"color\":\"#7A4B00\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 140.00,
+          "width": 200.00,
+          "x": 20.00,
+          "y": 420.00,
+          "z": 3000.00
+        },
+        {
+          "config": "{\"name\":\"a32051dc4f3448fd9847\",\"layouts\":[{\"id\":0,\"position\":{\"x\":497,\"y\":380,\"z\":8000,\"width\":247,\"height\":320,\"tabOrder\":8000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.precipitation_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"},\"Name\":\"dim_weather_hour.precipitation_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures per precipitation band'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.00,
+          "width": 247.00,
+          "x": 497.00,
+          "y": 380.00,
+          "z": 8000.00
+        },
+        {
+          "config": "{\"name\":\"eb4926072000e5373f14\",\"layouts\":[{\"id\":0,\"position\":{\"x\":1011,\"y\":380,\"z\":10000,\"width\":249,\"height\":320,\"tabOrder\":10000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.wind_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"wind_band\"},\"Name\":\"dim_weather_hour.wind_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"wind_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Departures per wind band'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.00,
+          "width": 249.00,
+          "x": 1011.00,
+          "y": 380.00,
+          "z": 10000.00
+        },
+        {
+          "config": "{\"name\":\"f24474f3a71444bf9d34\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":10,\"z\":0,\"width\":400,\"height\":50,\"tabOrder\":0}}],\"singleVisual\":{\"visualType\":\"textbox\",\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"value\":\"Weather (low confidence)\",\"textStyle\":{\"fontSize\":\"22pt\",\"color\":\"#252423\",\"fontWeight\":\"bold\"}}]}]}}]}}}",
+          "filters": "[]",
+          "height": 50.00,
+          "width": 400.00,
+          "x": 20.00,
+          "y": 10.00,
+          "z": 0.00
+        },
+        {
+          "config": "{\"name\":\"f6280c493a8e4959aa89\",\"layouts\":[{\"id\":0,\"position\":{\"x\":240,\"y\":380,\"z\":7000,\"width\":247,\"height\":320,\"tabOrder\":7000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_weather_hour.precipitation_band\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Avg delay (min)\"}],\"Tooltips\":[{\"queryRef\":\"_Measures.Departures\"},{\"queryRef\":\"_Measures.Rated departures\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"w\",\"Entity\":\"dim_weather_hour\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"},\"Name\":\"dim_weather_hour.precipitation_band\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Avg delay (min)\"},\"Name\":\"_Measures.Avg delay (min)\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Departures\"},\"Name\":\"_Measures.Departures\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Rated departures\"},\"Name\":\"_Measures.Rated departures\"}],\"OrderBy\":[{\"Direction\":1,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"w\"}},\"Property\":\"precipitation_band\"}}}]},\"drillFilterOtherVisuals\":true,\"objects\":{\"labels\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"10D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Avg delay (min) by precipitation band'\"}}},\"fontSize\":{\"expr\":{\"Literal\":{\"Value\":\"12D\"}}},\"fontColor\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"'#252423'\"}}}}}}}]}}}",
+          "filters": "[]",
+          "height": 320.00,
+          "width": 247.00,
+          "x": 240.00,
+          "y": 380.00,
+          "z": 7000.00
+        }
+      ],
+      "width": 1280.00
+    }
+  ]
+}

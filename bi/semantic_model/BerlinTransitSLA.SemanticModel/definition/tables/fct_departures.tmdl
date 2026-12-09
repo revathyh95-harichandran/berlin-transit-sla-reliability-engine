@@ -1,111 +1,140 @@
 /// Grain: one row per departure event (one planned departure of one trip from one stop, seen from one polled station). Real data only. Trip and vehicle hashes are not imported.
 table fct_departures
+	lineageTag: b8c1f0f1-0ee8-4be6-bbcc-5e0c404a8c76
 
 	column station_id
 		dataType: string
+		lineageTag: 1b068cc5-f65b-4eac-8885-637bcb8bea60
 		summarizeBy: none
 		sourceColumn: station_id
 
 	column date_key
 		dataType: int64
 		isHidden
+		lineageTag: cd8fa68d-c364-4b09-bc76-a213ab26a84b
 		summarizeBy: none
 		sourceColumn: date_key
 
 	column line_key
 		dataType: string
 		isHidden
+		lineageTag: 91f4686e-bd02-432c-9c0b-674cffb07921
 		summarizeBy: none
 		sourceColumn: line_key
 
 	column stop_key
 		dataType: string
 		isHidden
+		lineageTag: 2f1a0cae-52fe-4bf1-90b4-ab62343bd722
 		summarizeBy: none
 		sourceColumn: stop_key
 
 	column bezirk_key
 		dataType: string
 		isHidden
+		lineageTag: b31be83b-9fa2-4a80-a7fd-f7cdb4e6b00c
 		summarizeBy: none
 		sourceColumn: bezirk_key
 
 	column weather_hour_key
 		dataType: string
 		isHidden
+		lineageTag: 97d86053-1ca2-4273-9631-0c625d921907
 		summarizeBy: none
 		sourceColumn: weather_hour_key
 
 	column hour_profile_key
 		dataType: string
 		isHidden
+		lineageTag: b0b61d17-c329-44e2-b0fb-deb9d3baef36
 		summarizeBy: none
 		sourceColumn: hour_profile_key
 
 	column planned_departure_utc
 		dataType: dateTime
+		lineageTag: e386d02a-38ae-4d53-8123-597806e28e4a
 		summarizeBy: none
 		sourceColumn: planned_departure_utc
 
 	column planned_departure_berlin
 		dataType: dateTime
+		lineageTag: ee330435-f28a-46be-9722-7bfc3c53bc54
 		summarizeBy: none
 		sourceColumn: planned_departure_berlin
 
 	column predicted_departure_berlin
 		dataType: dateTime
+		lineageTag: 1160188c-1e6e-4e98-815f-4ca86cab64de
 		summarizeBy: none
 		sourceColumn: predicted_departure_berlin
 
 	column hour_of_day
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 4ecb77db-f983-47fc-b204-0eda08e07d6e
+		summarizeBy: sum
 		sourceColumn: hour_of_day
+
+		annotation SummarizationSetBy = Automatic
 
 	column last_polled_at_utc
 		dataType: dateTime
+		lineageTag: 138f8c47-595a-43a4-be30-607d1bbc5d76
 		summarizeBy: none
 		sourceColumn: last_polled_at_utc
 
 	column delay_seconds
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 51149b5d-5d38-4413-885c-fcaede4d93c6
+		summarizeBy: sum
 		sourceColumn: delay_seconds
+
+		annotation SummarizationSetBy = Automatic
 
 	column delay_minutes
 		dataType: double
-		summarizeBy: none
+		lineageTag: ea98a59c-1adc-4cdf-aac7-a63ee0697846
+		summarizeBy: sum
 		sourceColumn: delay_minutes
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_cancelled
 		dataType: boolean
+		lineageTag: e8b46bd7-db34-4848-a7bb-42c0384167d1
 		summarizeBy: none
 		sourceColumn: is_cancelled
 
 	column has_realtime
 		dataType: boolean
+		lineageTag: b4a6f556-ae21-443e-83de-04193deefcba
 		summarizeBy: none
 		sourceColumn: has_realtime
 
 	column is_sla_breach
 		dataType: boolean
+		lineageTag: 6627bae5-2096-43d6-b797-c688853cc0f6
 		summarizeBy: none
 		sourceColumn: is_sla_breach
 
 	partition fct_departures = m
 		mode: import
 		source =
-			let
-				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
-				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
-				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
-				RawTable = MartsSchema{[Name = "FCT_DEPARTURES", Kind = "Table"]}[Data],
-				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
-				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
-				// Keep real data only (the practice dataset is flagged is_synthetic).
-				RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
-				// Keep only the columns the model uses (trip hashes and technical keys are left out).
-				Chosen = Table.SelectColumns(RealOnly, {"station_id", "date_key", "line_key", "stop_key", "bezirk_key", "weather_hour_key", "hour_profile_key", "planned_departure_utc", "planned_departure_berlin", "predicted_departure_berlin", "hour_of_day", "last_polled_at_utc", "delay_seconds", "delay_minutes", "is_cancelled", "has_realtime", "is_sla_breach"}),
-				Typed = Table.TransformColumnTypes(Chosen, {{"station_id", type text}, {"date_key", Int64.Type}, {"line_key", type text}, {"stop_key", type text}, {"bezirk_key", type text}, {"weather_hour_key", type text}, {"hour_profile_key", type text}, {"planned_departure_utc", type datetime}, {"planned_departure_berlin", type datetime}, {"predicted_departure_berlin", type datetime}, {"hour_of_day", Int64.Type}, {"last_polled_at_utc", type datetime}, {"delay_seconds", Int64.Type}, {"delay_minutes", type number}, {"is_cancelled", type logical}, {"has_realtime", type logical}, {"is_sla_breach", type logical}})
-			in
-				Typed
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "FCT_DEPARTURES", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep real data only (the practice dataset is flagged is_synthetic).
+					RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(RealOnly, {"station_id", "date_key", "line_key", "stop_key", "bezirk_key", "weather_hour_key", "hour_profile_key", "planned_departure_utc", "planned_departure_berlin", "predicted_departure_berlin", "hour_of_day", "last_polled_at_utc", "delay_seconds", "delay_minutes", "is_cancelled", "has_realtime", "is_sla_breach"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"station_id", type text}, {"date_key", Int64.Type}, {"line_key", type text}, {"stop_key", type text}, {"bezirk_key", type text}, {"weather_hour_key", type text}, {"hour_profile_key", type text}, {"planned_departure_utc", type datetime}, {"planned_departure_berlin", type datetime}, {"predicted_departure_berlin", type datetime}, {"hour_of_day", Int64.Type}, {"last_polled_at_utc", type datetime}, {"delay_seconds", Int64.Type}, {"delay_minutes", type number}, {"is_cancelled", type logical}, {"has_realtime", type logical}, {"is_sla_breach", type logical}})
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

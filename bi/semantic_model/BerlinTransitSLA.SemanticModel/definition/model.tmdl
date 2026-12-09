@@ -3,10 +3,16 @@ model Model
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	discourageImplicitMeasures
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
 
-ref expression SnowflakeServer
-ref expression SnowflakeWarehouse
-ref expression SnowflakeRole
+annotation PBI_QueryOrder = ["fct_departures","dim_date","dim_line","dim_stop","dim_bezirk","dim_weather_hour","dim_hour_profile","mart_sla_breach_summary","mart_data_quality","SnowflakeServer","SnowflakeWarehouse","SnowflakeRole"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table fct_departures
 ref table dim_date
 ref table dim_line
@@ -17,5 +23,8 @@ ref table dim_hour_profile
 ref table mart_sla_breach_summary
 ref table mart_data_quality
 ref table _Measures
+
 ref role 'Bezirk Manager'
+
 ref cultureInfo en-US
+

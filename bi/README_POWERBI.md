@@ -1,7 +1,6 @@
 # Power BI guide: Berlin Transit SLA Reliability Engine
 
-This guide opens the Power BI project in `bi/semantic_model/`, loads the data from Snowflake, and builds five report
-pages by hand. Every technical term gets a short everyday example.
+This guide opens the Power BI project in `bi/semantic_model/`, loads the data from Snowflake, and opens the pre-built report pages. Every technical term gets a short everyday example.
 
 ## 0. What is in the folder
 
@@ -9,7 +8,7 @@ pages by hand. Every technical term gets a short everyday example.
 |------|-----------|------------------|
 | `BerlinTransitSLA.pbip` | The project entry file. Double-click it to open everything. | The cover of a binder |
 | `BerlinTransitSLA.SemanticModel/` | The data model as plain text (TMDL): tables, relationships, measures, security role. | The recipe book |
-| `BerlinTransitSLA.Report/` | The report pages (empty, you add the visuals). | The blank menu board |
+| `BerlinTransitSLA.Report/` | The report pages (six pages, pre-built in `report.json`). | The blank menu board |
 | `infra/bi_reader_login.sql` | SQL that gives Power BI a read-only Snowflake login. | Cutting a visitor badge |
 
 Key words:
@@ -72,7 +71,7 @@ PROD tables to CSV and point the queries at the CSV files (the model stays the s
 
 ## 3. Open the project and refresh
 
-1. Double-click `bi/semantic_model/BerlinTransitSLA.pbip`. Power BI Desktop opens with five empty pages.
+1. Double-click `bi/semantic_model/BerlinTransitSLA.pbip`. Power BI Desktop opens with six report pages.
    If it complains about the report, see "If something fails" at the end.
 2. Home > Transform data > **Edit parameters** (a parameter is a setting box the queries read, like the address line
    on an envelope). Set:
@@ -144,60 +143,51 @@ Drag them from there; do not drag raw number columns, because implicit sums are 
 | Coverage % | Successful polls / expected polls | 12.3% |
 | Slot coverage % | Collected 15 minute slots / expected slots | 12.3% |
 | Day confidence | High / Partial / Thin for the selected day | text |
+| Network SLA breach % / SLA breach vs network (pp) | Network average and the gap to it, in percentage points | 12.3% / +1.2 |
+| Line SLA breach rank | Rank of the line by SLA breach % (1 = worst) | 3 |
+| P90 delay (min) | 90th percentile delay, the bad tail | 1.23 |
+| Overview title | Page title that follows the slicer | text |
 | Weather caveat | Fixed low-confidence sentence | text |
 
 `dim_date[confidence_label]` is a column (High, Partial, Thin, Outside collection window) based on the date windows
 in section 0. Use it as a slicer or a legend.
 
-## 6. Build the report pages
+## 6. The report pages (already built)
 
-General tip for each visual: click an empty spot on the canvas, pick the visual type in the Visualizations pane, then
-drag fields into the wells (the labelled slots, like seats at a table). Rename the page tabs if you like; they are
-already named.
+The report is pre-built in `BerlinTransitSLA.Report/report.json`. This is the older single-file report format.
+Power BI Desktop accepted and re-saved that format, but it rejected the newer folder format (`definition/pages/*.json`)
+I tried first, so the report uses the single file. Desktop may rewrite it when you save; that is fine.
 
-Theme and layout: View > Themes, pick one with clear contrast. Put page titles in a text box (Insert > Text box).
-On every page add a **slicer** (a filter button panel, like a lift button panel for floors) for
-`dim_date[confidence_label]` so a reader can pick High days only. Start with High selected.
+Every page has a left rail with the `confidence_label` slicer (synced across pages, High selected by default, like one
+shared lift panel for every floor). A clear all button on the slicer shows every day. Page 5 has its own unsynced
+slicer, because coverage must show all days.
 
-### Page 1: Overview
-1. **Card** x5 in a row: `Departures`, `SLA breach %`, `On-time %`, `Avg delay (min)`, `Cancellation %`.
-2. **Card** with `Day confidence`.
-3. **Line chart**: X axis `dim_date[date]`, Y axis `SLA breach %`. Add `Departures` as a second line on a secondary axis if you like.
-4. **Clustered column chart**: X axis `dim_line[mode_label]`, Y `SLA breach %`.
-5. **Slicers**: `dim_date[confidence_label]`, `dim_date[day_type]`.
-6. **Text box** with the note: "High confidence days: Thu 3 to Sat 5 Dec 2026. Other days are partial or thin."
+| Page | What is on it |
+|------|---------------|
+| Overview | Dynamic title (`Overview title`), 6 KPI cards (Departures, On-time %, SLA breach %, Avg delay, Cancellation %, Day confidence), SLA breach % by day (columns for every day, coloured by data confidence, not filtered by the confidence slicer), SLA breach % by mode, slicers `confidence_label` and `day_type`, caveat text |
+| Lines & Stops | Worst 15 lines bar chart (Top 15, sorted worst first, lines under 100 departures hidden; tooltip shows rank and gap to network), scatter Departures vs SLA breach % per line, line x stop matrix with a red colour scale on SLA breach % |
+| Time of Day & Bezirk | Departures (columns) and SLA breach % (line) by hour, Peak and Off-peak columns, SLA breach % by Bezirk |
+| Weather (low confidence) | Red caveat card, SLA breach % by precipitation, temperature and wind band, Avg delay by precipitation band, and Departures per band (so thin evidence is visible; tooltips show departures too) |
+| Data Quality & Coverage | Coverage %, Slot coverage %, Day confidence cards, coverage line chart by day, table by day with the confidence label |
+| Line Detail | Pick one line in the dropdown (single choice, no All): KPI cards (incl. P90 delay, gap to network, rank), delay trend by day, table of stops. Rank and gap show "Pick one line" until a line is chosen |
 
-### Page 2: Lines and stops
-1. **Bar chart**: axis `dim_line[line_name]`, value `SLA breach %`. In the Filters pane set "Top N" to the 15 worst lines,
-   by `SLA breach %`, and add a visual-level filter `Departures` is greater than a minimum (for example 100) so tiny lines do not win by chance.
-2. **Table**: columns `dim_line[line_name]`, `dim_line[mode_label]`, `Departures`, `SLA breaches`, `SLA breach %`, `Avg delay (min)`.
-3. **Map** (or Filled map): location by latitude/longitude from `dim_stop`, size `Departures`, colour saturation `SLA breach %`.
-   If maps are disabled by your admin, use a bar chart by `dim_stop[stop_name]` instead.
-4. **Slicers**: `dim_line[mode_label]`, `dim_date[confidence_label]`.
+Notes and limits:
 
-### Page 3: Time of day and Bezirk
-1. **Line chart**: X axis `fct_departures[hour_of_day]`, Y `SLA breach %`, legend `dim_date[day_type]`.
-2. **Matrix** (a pivot table, like a timetable grid): rows `dim_bezirk[bezirk_name]`, columns `dim_hour_profile[is_peak_hour]`,
-   values `SLA breach %`. Turn on conditional formatting (Format > Cell elements > Background colour) so bad cells turn red.
-3. **Bar chart**: axis `dim_bezirk[bezirk_name]`, values `Departures`, `SLA breach %`.
-4. **Slicer**: `dim_date[confidence_label]`.
-5. Add a text box: "Peak hours are computed from the data: top 25 percent busiest hours per day type. Real data covers few days, so treat peaks as indicative."
-
-### Page 4: Weather (low confidence)
-1. **Text box / card** with the `Weather caveat` measure in the top. Make it visible (bold, coloured).
-2. **Clustered column chart**: axis `dim_weather_hour[weather_condition]`, values `SLA breach %`.
-3. **Clustered column chart**: axis `dim_weather_hour[weather_condition]`, values `Departures`, so readers see how few departures sit behind rare conditions.
-4. **Scatter chart**: X `dim_weather_hour[temperature_c]` (use as "Don't summarize"/average), Y `SLA breach %`, details `dim_weather_hour[hour_berlin]`.
-5. **Slicer**: `dim_date[confidence_label]`.
-Avoid headlines like "rain causes delays". Say "no strong evidence yet".
-
-### Page 5: Data quality and coverage
-1. **Card** x3: `Coverage %`, `Slot coverage %`, `Day confidence`.
-2. **Column chart**: axis `mart_data_quality[date]`, values `Coverage %`. Use `dim_date[date]` for the axis if you want one common calendar.
-3. **Table**: `mart_data_quality[date]`, `polls_expected`, `polls_ok`, `polls_ok_empty`, `polls_error`,
-   `stations_skipped_budget`, `polls_served_by_fallback`, `polls_hit_result_cap`, `rows_quarantined`.
-4. **Stacked column chart**: axis `mart_data_quality[date]`, values the `quarantined_*` columns (set the field to Sum).
-5. A day with `is_partial_day` = true is still in progress; mention it in a text box.
+- Weather finding: every hour in the data is `clear`. No hour had snow, rain of 0.5 mm/h or more, or wind of 30 km/h or more,
+  so the old weather-condition buckets had one bar. The page now uses the continuous values instead (precipitation, temperature
+  and wind bands in `dim_weather_hour`). Read it as exploratory: a few weather hours cannot prove a weather effect.
+- Line Detail uses a single-choice dropdown, not true drillthrough. To make it drillthrough: Format page > Page type >
+  Drillthrough, add `dim_line[line_name]` to the drillthrough well.
+- The worst-lines bar chart is a Top 15 filter on `SLA breach % (min 100 departures)`, so a line with a handful of departures cannot take a place.
+- The Overview day chart ignores the confidence slicer through Edit interactions (Format > Edit interactions: the slicer's
+  "None" icon on that chart). The measure `SLA breach % (all days)` also ignores the confidence filter.
+- Line rank is now taken over all lines, not only the lines left after the line slicer (which always gave 1).
+- The extra measures: `Network SLA breach %`, `SLA breach vs network (pp)`, `Line SLA breach rank`, `Line rank label`, `Line gap label`,
+  `SLA breach % (all days)`, `SLA breach % (min 100 departures)`,
+  `P90 delay (min)` (90th percentile: nine in ten departures are this late or less, like the bus you miss one day in ten),
+  and `Overview title`.
+- The peak chart shows Peak and Off-peak (`dim_hour_profile[peak_label]`). Peak is the busiest quarter of hours per day type.
+- Check the first time you open it: pages load, the slicer shows High, the matrix colours, and numbers on cards match section 4.
 
 ## 7. Test row-level security (RLS)
 
@@ -223,10 +213,10 @@ Roles only apply to people who open the report in the Power BI service and are a
 
 ## If something fails
 
-- **"Can't open report / unsupported format"**: my minimal report files may be older than your Desktop version.
-  Close Desktop, rename the folder `BerlinTransitSLA.Report` to `BerlinTransitSLA.Report_old`, and edit
-  `BerlinTransitSLA.pbip` to remove the `artifacts` entry. Then open the `.pbip` (the model alone should load), choose
-  File > Save as to create a fresh report next to the model, and rebuild the five pages (section 6).
+- **"Can't open report / unsupported format"**: close Desktop and check that `BerlinTransitSLA.Report/report.json` still
+  parses (any JSON checker will do) and has not been half-saved. Restore it from git (`git checkout -- bi/semantic_model/BerlinTransitSLA.Report/report.json`)
+  and reopen the `.pbip`. If a single visual is the culprit, Desktop shows which one: select it, remove it, and rebuild that one visual by hand.
+- **A visual shows "Can't display this visual" after an edit**: the field names must match the model. Open the visual's Build pane and re-pick the field.
 - **Credentials error / login blocked**: see the MFA note in step 2. Check user, role and warehouse in the parameters.
 - **Relationship error about `bezirk_name`**: `dim_bezirk[bezirk_name]` must be unique. If not, delete the relationship
   `mart_sla_breach_summary_bezirk_name_to_dim_bezirk` in Model view; everything else still works.

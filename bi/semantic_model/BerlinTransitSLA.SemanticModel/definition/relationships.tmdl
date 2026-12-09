@@ -33,3 +33,4 @@ relationship mart_sla_breach_summary_bezirk_name_to_dim_bezirk
 relationship mart_data_quality_date_to_dim_date
 	fromColumn: mart_data_quality.date
 	toColumn: dim_date.date
+

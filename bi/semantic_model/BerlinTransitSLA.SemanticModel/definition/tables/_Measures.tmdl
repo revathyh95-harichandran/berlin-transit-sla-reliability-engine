@@ -1,58 +1,115 @@
 /// Home table for all report measures. The Value column is a hidden placeholder.
 table _Measures
+	lineageTag: 583d2886-b84d-4454-954f-4883f9dd04b4
 
 	/// Number of departure events (one planned departure of one trip from one stop). Cancelled and no-realtime departures are included.
 	measure Departures = COUNTROWS(fct_departures)
 		formatString: #,0
+		lineageTag: bb6bf6cc-a786-443b-9d30-f0a9728717f2
 
 	/// Departures that are not cancelled and have a delay value. This is the denominator of the breach rate, as defined in the data dictionary.
 	measure 'Rated departures' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_cancelled] = FALSE(), fct_departures[has_realtime] = TRUE())
 		formatString: #,0
+		lineageTag: ae3d9eda-4da0-4dfe-8912-a994a5487f03
 
 	/// Departures more than 300 seconds (5 minutes) late and not cancelled.
 	measure 'SLA breaches' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_sla_breach] = TRUE())
 		formatString: #,0
+		lineageTag: e2bb8021-eb5e-4b5f-80d7-ea3e543f1a42
 
 	/// SLA breaches divided by rated departures (not cancelled, with realtime data). Same rule as breach_rate in dbt.
 	measure 'SLA breach %' = DIVIDE([SLA breaches], [Rated departures])
 		formatString: 0.0%
+		lineageTag: a8f8995c-ca43-43c6-a239-07d335e8be36
 
 	/// Share of rated departures that are NOT SLA breaches (delay of 300 seconds or less). Equals 1 minus SLA breach %; no extra threshold is introduced.
 	measure 'On-time %' = DIVIDE([Rated departures] - [SLA breaches], [Rated departures])
 		formatString: 0.0%
+		lineageTag: 8897e74d-167d-43ba-9695-47db745d9383
 
 	/// Average delay in minutes over non-cancelled departures with realtime data. Negative means early.
 	measure 'Avg delay (min)' = CALCULATE(AVERAGE(fct_departures[delay_minutes]), fct_departures[is_cancelled] = FALSE(), fct_departures[has_realtime] = TRUE())
 		formatString: 0.00
+		lineageTag: f0c58499-2e73-4ae7-a4bb-0d2af76bba3c
 
 	/// Departures that VBB marked as cancelled. Counted separately, not as SLA breaches.
 	measure 'Cancelled departures' = CALCULATE(COUNTROWS(fct_departures), fct_departures[is_cancelled] = TRUE())
 		formatString: #,0
+		lineageTag: 9e0b4ef1-1075-4eb0-b1b8-0f2ef50536c0
 
 	/// Cancelled departures divided by all departures.
 	measure 'Cancellation %' = DIVIDE([Cancelled departures], [Departures])
 		formatString: 0.0%
+		lineageTag: 9b47017d-8ebb-40f2-b4d7-be1c947ae511
 
 	/// Successful polls (ok plus ok_empty) divided by expected polls. Same definition as coverage_pct in mart_data_quality. Real data only.
 	measure 'Coverage %' = DIVIDE(SUM(mart_data_quality[polls_ok]) + SUM(mart_data_quality[polls_ok_empty]), SUM(mart_data_quality[polls_expected]))
 		formatString: 0.0%
+		lineageTag: 0cfb6036-aa53-413f-9e99-bbc6e0d6d134
 
 	/// Collected 15-minute slots divided by expected slots (a slot counts when at least one station answered).
 	measure 'Slot coverage %' = DIVIDE(SUM(mart_data_quality[slots_collected]), SUM(mart_data_quality[slots_expected]))
 		formatString: 0.0%
+		lineageTag: dbf53286-75b9-4f13-8716-75e2cfa97408
 
 	/// Shows High, Partial, Thin or Outside collection window for the day in the filter. Shows Mixed when several kinds of day are selected.
 	measure 'Day confidence' = SELECTEDVALUE(dim_date[confidence_label], "Mixed")
+		lineageTag: 8bde4aa7-021c-46e5-9647-caa1b6d7e281
 
 	/// Fixed text for the weather page so the caveat travels with the visuals.
-	measure 'Weather caveat' = "Low confidence: the weather effect rests on a short collection window and few weather hours."
+	measure 'Weather caveat' = "No hour reached the rain, snow or wind thresholds in this window; bands below are exploratory and low confidence."
+		lineageTag: e627b26a-8f98-4e19-8f9a-c3296c3c9344
+
+	/// Network-wide SLA breach % for the same days and slicers, ignoring line, stop, Bezirk, hour and weather filters. The yardstick for the comparison measure.
+	measure 'Network SLA breach %' = CALCULATE([SLA breach %], REMOVEFILTERS(dim_line), REMOVEFILTERS(dim_stop), REMOVEFILTERS(dim_bezirk), REMOVEFILTERS(dim_hour_profile), REMOVEFILTERS(dim_weather_hour))
+		formatString: 0.0%
+		lineageTag: c0311ad0-290a-419b-8204-fe6bcad69f1b
+
+	/// Difference between this slice's SLA breach % and the network average, in percentage points. Positive means worse than the network.
+	measure 'SLA breach vs network (pp)' = ([SLA breach %] - [Network SLA breach %]) * 100
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 73a989df-66cf-483b-b6bb-9ed1d8c380a0
+
+	/// Rank of a line by SLA breach % among all lines for the days in the filter (1 = worst). Uses ALL on the line name so a line slicer does not shrink the field to one line. Shows a value only when a single line is in the filter.
+	measure 'Line SLA breach rank' = IF(HASONEVALUE(dim_line[line_name]), RANKX(ALL(dim_line[line_name]), [SLA breach %], , DESC, Dense))
+		formatString: 0
+		lineageTag: e5e0b022-a042-4213-8e6c-627a283e3faa
+
+	/// 90th percentile of delay in minutes over rated departures: nine in ten departures were this late or earlier. Shows the bad tail that the average hides.
+	measure 'P90 delay (min)' = PERCENTILEX.INC(FILTER(fct_departures, fct_departures[is_cancelled] = FALSE() && fct_departures[has_realtime] = TRUE()), fct_departures[delay_minutes], 0.9)
+		formatString: 0.00
+		lineageTag: 66961464-6fe1-422b-abd1-9b64f7480e27
+
+	/// Dynamic page title for the Overview page. Names the confidence label(s) picked in the slicer, or all days when nothing is picked.
+	measure 'Overview title' = "Berlin transit SLA overview - " & IF(ISFILTERED(dim_date[confidence_label]), CONCATENATEX(VALUES(dim_date[confidence_label]), dim_date[confidence_label], ", ", dim_date[confidence_label], ASC) & " confidence days", "all days")
+		lineageTag: 09174e3d-0d42-4722-9c55-737c8bd8e46c
+
+	/// SLA breach % that ignores the data-confidence filter, so the daily trend keeps every day and colours it by confidence instead of dropping it.
+	measure 'SLA breach % (all days)' = CALCULATE([SLA breach %], REMOVEFILTERS(dim_date[confidence_label], dim_date[confidence_sort]))
+		formatString: 0.0%
+		lineageTag: 5119a251-df99-4cdf-bbe5-5853b99658c5
+
+	/// SLA breach % shown only for slices with at least 100 departures. Used to pick the Top 15 worst lines so thin lines cannot take a place in the ranking.
+	measure 'SLA breach % (min 100 departures)' = IF([Departures] >= 100, [SLA breach %])
+		formatString: 0.0%
+		lineageTag: e8464324-0a13-4c43-9419-a293ecb5b95d
+
+	/// Text for the Line Detail rank card: the line rank out of all rated lines, or a prompt when no single line is picked.
+	measure 'Line rank label' = IF(HASONEVALUE(dim_line[line_name]), IF(ISBLANK([SLA breach %]), "No rated departures", "#" & [Line SLA breach rank] & " of " & COUNTROWS(FILTER(ALL(dim_line[line_name]), NOT ISBLANK([SLA breach %])))), "Pick one line")
+		lineageTag: 955edd2f-a4a1-4503-b2ef-e59448cc9a03
+
+	/// Text for the Line Detail gap card: percentage points above (+) or below (-) the network, or a prompt when no single line is picked.
+	measure 'Line gap label' = IF(HASONEVALUE(dim_line[line_name]), IF(ISBLANK([SLA breach %]), "No rated departures", FORMAT([SLA breach vs network (pp)], "+0.0;-0.0;0.0") & " pp"), "Pick one line")
+		lineageTag: d0884e80-e029-4d96-8e1c-1cfcd57b63bc
 
 	column Value
 		dataType: int64
 		isHidden
+		lineageTag: f48965d1-70c5-496e-ad80-6e0036c0d4a4
 		summarizeBy: none
 		sourceColumn: [Value]
 
 	partition _Measures = calculated
 		mode: import
 		source = {1}
+

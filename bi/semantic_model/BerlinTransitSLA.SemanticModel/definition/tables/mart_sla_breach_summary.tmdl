@@ -1,108 +1,135 @@
 /// Grain: date x hour x Bezirk x line x weather condition. Pre-aggregated by dbt; use it for cross-checks.
 table mart_sla_breach_summary
+	lineageTag: 7fad7015-90d2-4177-bd7b-187d63a02e72
 
 	column summary_key
 		dataType: string
 		isHidden
+		lineageTag: 0fe31b18-57d8-45a0-883e-61889ccf1366
 		summarizeBy: none
 		sourceColumn: summary_key
 
 	column date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: 11f8b1af-ba68-41e3-9279-bea9bab7eede
 		summarizeBy: none
 		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column date_key
 		dataType: int64
 		isHidden
+		lineageTag: 19384f39-e0a2-4312-a039-fe907a1a7dd7
 		summarizeBy: none
 		sourceColumn: date_key
 
 	column hour_of_day
 		dataType: int64
-		summarizeBy: none
+		lineageTag: 103ec1d0-d963-49e5-bcc8-779c71eff4b6
+		summarizeBy: sum
 		sourceColumn: hour_of_day
+
+		annotation SummarizationSetBy = Automatic
 
 	column bezirk_name
 		dataType: string
+		lineageTag: 3dca5675-8a1a-4bd9-9058-a2104f798deb
 		summarizeBy: none
 		sourceColumn: bezirk_name
 
 	column line_name
 		dataType: string
+		lineageTag: b782d3a1-5291-4e22-9648-c82dd17ceda2
 		summarizeBy: none
 		sourceColumn: line_name
 
 	column mode_label
 		dataType: string
+		lineageTag: 3bbbfe44-7d62-4f8a-b71e-48030bb88711
 		summarizeBy: none
 		sourceColumn: mode_label
 
 	column weather_condition
 		dataType: string
+		lineageTag: a94f8ba9-5ec2-4c06-933a-2d4b79109910
 		summarizeBy: none
 		sourceColumn: weather_condition
 
 	column day_type
 		dataType: string
+		lineageTag: f27f0d2c-1969-46c7-a775-eab2c044856d
 		summarizeBy: none
 		sourceColumn: day_type
 
 	column is_peak_hour
 		dataType: boolean
+		lineageTag: 1322671e-52cc-4aa4-9117-07cb97d650ef
 		summarizeBy: none
 		sourceColumn: is_peak_hour
 
 	column scheduled_departures
 		dataType: int64
+		lineageTag: 9e12a9aa-a010-4f11-be86-e946825a496d
 		summarizeBy: sum
 		sourceColumn: scheduled_departures
 
 	column cancelled_departures
 		dataType: int64
+		lineageTag: 46c0e713-b5bc-46bd-8136-48b816c5a790
 		summarizeBy: sum
 		sourceColumn: cancelled_departures
 
 	column no_realtime_departures
 		dataType: int64
+		lineageTag: c24880be-b3d0-4728-ad03-e2fb21f962f2
 		summarizeBy: sum
 		sourceColumn: no_realtime_departures
 
 	column rated_departures
 		dataType: int64
+		lineageTag: 9d2a65cf-6f56-43ee-a845-8410110d09cb
 		summarizeBy: sum
 		sourceColumn: rated_departures
 
 	column breach_departures
 		dataType: int64
+		lineageTag: 0d50795b-833d-4ba5-bec9-824631007a02
 		summarizeBy: sum
 		sourceColumn: breach_departures
 
 	column breach_rate
 		dataType: double
-		summarizeBy: none
+		lineageTag: 3ea55479-a43b-4168-8f1d-37909bdff3ce
+		summarizeBy: sum
 		sourceColumn: breach_rate
+
+		annotation SummarizationSetBy = Automatic
 
 	column avg_delay_minutes
 		dataType: double
-		summarizeBy: none
+		lineageTag: 2b89f23b-6135-4073-a66e-32d0790c2de5
+		summarizeBy: sum
 		sourceColumn: avg_delay_minutes
+
+		annotation SummarizationSetBy = Automatic
 
 	partition mart_sla_breach_summary = m
 		mode: import
 		source =
-			let
-				Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
-				GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
-				MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
-				RawTable = MartsSchema{[Name = "MART_SLA_BREACH_SUMMARY", Kind = "Table"]}[Data],
-				// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
-				Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
-				// Keep real data only (the practice dataset is flagged is_synthetic).
-				RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
-				// Keep only the columns the model uses (trip hashes and technical keys are left out).
-				Chosen = Table.SelectColumns(RealOnly, {"summary_key", "date", "date_key", "hour_of_day", "bezirk_name", "line_name", "mode_label", "weather_condition", "day_type", "is_peak_hour", "scheduled_departures", "cancelled_departures", "no_realtime_departures", "rated_departures", "breach_departures", "breach_rate", "avg_delay_minutes"}),
-				Typed = Table.TransformColumnTypes(Chosen, {{"summary_key", type text}, {"date", type date}, {"date_key", Int64.Type}, {"hour_of_day", Int64.Type}, {"bezirk_name", type text}, {"line_name", type text}, {"mode_label", type text}, {"weather_condition", type text}, {"day_type", type text}, {"is_peak_hour", type logical}, {"scheduled_departures", Int64.Type}, {"cancelled_departures", Int64.Type}, {"no_realtime_departures", Int64.Type}, {"rated_departures", Int64.Type}, {"breach_departures", Int64.Type}, {"breach_rate", type number}, {"avg_delay_minutes", type number}})
-			in
-				Typed
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "MART_SLA_BREACH_SUMMARY", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep real data only (the practice dataset is flagged is_synthetic).
+					RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(RealOnly, {"summary_key", "date", "date_key", "hour_of_day", "bezirk_name", "line_name", "mode_label", "weather_condition", "day_type", "is_peak_hour", "scheduled_departures", "cancelled_departures", "no_realtime_departures", "rated_departures", "breach_departures", "breach_rate", "avg_delay_minutes"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"summary_key", type text}, {"date", type date}, {"date_key", Int64.Type}, {"hour_of_day", Int64.Type}, {"bezirk_name", type text}, {"line_name", type text}, {"mode_label", type text}, {"weather_condition", type text}, {"day_type", type text}, {"is_peak_hour", type logical}, {"scheduled_departures", Int64.Type}, {"cancelled_departures", Int64.Type}, {"no_realtime_departures", Int64.Type}, {"rated_departures", Int64.Type}, {"breach_departures", Int64.Type}, {"breach_rate", type number}, {"avg_delay_minutes", type number}})
+				in
+					Typed
+

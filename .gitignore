@@ -66,3 +66,5 @@ dbt_project/.user.yml
 # Power BI local files (never commit: per-machine settings and cached data)
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+*.pbix
+*.pbit
