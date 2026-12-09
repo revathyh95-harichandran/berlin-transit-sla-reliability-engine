@@ -1,0 +1,45 @@
+/// Grain: one row per line and mode.
+table dim_line
+	lineageTag: 2a82983a-d491-4649-b8c6-9e23453aeae8
+
+	column line_key
+		dataType: string
+		isHidden
+		lineageTag: 9cc3330c-c2ed-4fe0-85d8-6e90da695611
+		summarizeBy: none
+		sourceColumn: line_key
+
+	column line_name
+		dataType: string
+		lineageTag: dcbc227a-b68a-4f0b-ab52-8983fe2b6f62
+		summarizeBy: none
+		sourceColumn: line_name
+
+	column product
+		dataType: string
+		lineageTag: 57bbd8fc-e693-4224-8bb2-dd251167bf65
+		summarizeBy: none
+		sourceColumn: product
+
+	column mode_label
+		dataType: string
+		lineageTag: 607c657b-c077-4318-b28f-8766e100a4cc
+		summarizeBy: none
+		sourceColumn: mode_label
+
+	partition dim_line = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "DIM_LINE", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(Lowered, {"line_key", "line_name", "product", "mode_label"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"line_key", type text}, {"line_name", type text}, {"product", type text}, {"mode_label", type text}})
+				in
+					Typed
+

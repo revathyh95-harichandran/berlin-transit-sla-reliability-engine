@@ -1,0 +1,83 @@
+/// Grain: one row per day type and hour of day (0-23).
+table dim_hour_profile
+	lineageTag: 3200eec5-f943-4ec1-9f01-16ed4af99706
+
+	column hour_profile_key
+		dataType: string
+		isHidden
+		lineageTag: 91696d5c-8d85-4732-9fde-a67aa024e8bb
+		summarizeBy: none
+		sourceColumn: hour_profile_key
+
+	column day_type
+		dataType: string
+		lineageTag: 8b2bcac5-574e-4b1e-b57d-935c6ce9a3e2
+		summarizeBy: none
+		sourceColumn: day_type
+
+	column hour_of_day
+		dataType: int64
+		lineageTag: 0c111020-e67f-4ad4-b36c-17607647d27c
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+	column avg_scheduled_departures
+		dataType: double
+		lineageTag: c995d5c3-af08-4543-a64c-9c6f865542d6
+		summarizeBy: none
+		sourceColumn: avg_scheduled_departures
+
+	column busyness_percent_rank
+		dataType: double
+		lineageTag: 3fc9afa3-4fec-425e-a4a4-0ccb0ba54d22
+		summarizeBy: none
+		sourceColumn: busyness_percent_rank
+
+	column is_peak_hour
+		dataType: boolean
+		lineageTag: 4b5a3eb5-2ad2-49d1-b6e9-ae8bcc97e485
+		summarizeBy: none
+		sourceColumn: is_peak_hour
+
+	/// Peak or Off-peak label for is_peak_hour, so charts do not show True and False.
+	column peak_label =
+			IF(
+				ISBLANK([is_peak_hour]),
+				"Unknown",
+				IF([is_peak_hour], "Peak", "Off-peak")
+			)
+		dataType: string
+		lineageTag: cf976a66-084a-445c-b9aa-d77d83c41c51
+		summarizeBy: none
+		sortByColumn: peak_sort
+
+	/// Sort order for peak_label (Peak first). Built from is_peak_hour, not from the label text.
+	column peak_sort =
+			IF(
+				ISBLANK([is_peak_hour]),
+				3,
+				IF([is_peak_hour], 1, 2)
+			)
+		dataType: int64
+		isHidden
+		lineageTag: ac266d50-5572-43be-8a6f-38710d7cb64a
+		summarizeBy: none
+
+	partition dim_hour_profile = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "DIM_HOUR_PROFILE", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep real data only (the practice dataset is flagged is_synthetic).
+					RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(RealOnly, {"hour_profile_key", "day_type", "hour_of_day", "avg_scheduled_departures", "busyness_percent_rank", "is_peak_hour"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"hour_profile_key", type text}, {"day_type", type text}, {"hour_of_day", Int64.Type}, {"avg_scheduled_departures", type number}, {"busyness_percent_rank", type number}, {"is_peak_hour", type logical}})
+				in
+					Typed
+

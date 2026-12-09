@@ -1,0 +1,188 @@
+/// Grain: one row per Berlin date (real data). Collector reliability scoreboard.
+table mart_data_quality
+	lineageTag: dcc91836-bd51-4b5c-9123-ed80e2572fcf
+
+	column quality_key
+		dataType: string
+		isHidden
+		lineageTag: f1daf112-03c8-4600-a360-963443ab5c58
+		summarizeBy: none
+		sourceColumn: quality_key
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 5303a8e9-e800-4b46-b2d3-fc23a2b2d336
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_partial_day
+		dataType: boolean
+		lineageTag: 31883a98-c7f8-4a50-b1c3-5e3f1bfc9141
+		summarizeBy: none
+		sourceColumn: is_partial_day
+
+	column polls_expected
+		dataType: int64
+		lineageTag: e0960211-ff07-4391-b912-9a50a2183aef
+		summarizeBy: sum
+		sourceColumn: polls_expected
+
+	column polls_logged
+		dataType: int64
+		lineageTag: 80e4f633-7bbc-4d62-9aea-333cca0cd67c
+		summarizeBy: sum
+		sourceColumn: polls_logged
+
+	column polls_ok
+		dataType: int64
+		lineageTag: 41efd9b8-e4bb-4372-9555-78987f8af49a
+		summarizeBy: sum
+		sourceColumn: polls_ok
+
+	column polls_ok_empty
+		dataType: int64
+		lineageTag: b4cd7755-a8fe-4025-b39c-9460c9d9c9dd
+		summarizeBy: sum
+		sourceColumn: polls_ok_empty
+
+	column polls_error
+		dataType: int64
+		lineageTag: 7a4d8411-1278-4fa5-9373-e62caa08305a
+		summarizeBy: sum
+		sourceColumn: polls_error
+
+	column stations_skipped_budget
+		dataType: int64
+		lineageTag: e819b9b2-0867-4a49-a25a-7280871c629b
+		summarizeBy: sum
+		sourceColumn: stations_skipped_budget
+
+	column polls_served_by_fallback
+		dataType: int64
+		lineageTag: ead361c8-70af-4583-a51b-38da9e298c55
+		summarizeBy: sum
+		sourceColumn: polls_served_by_fallback
+
+	column polls_hit_result_cap
+		dataType: int64
+		lineageTag: 7a1f0071-4507-476e-8bc3-a5d97a32a3e8
+		summarizeBy: sum
+		sourceColumn: polls_hit_result_cap
+
+	column coverage_pct
+		dataType: double
+		lineageTag: eea52bb6-3e99-4c53-9ab6-b4b3293671e0
+		summarizeBy: none
+		sourceColumn: coverage_pct
+
+	column slots_expected
+		dataType: int64
+		lineageTag: ced5429b-0b88-46b7-9aba-4a809c1eb718
+		summarizeBy: sum
+		sourceColumn: slots_expected
+
+	column slots_collected
+		dataType: int64
+		lineageTag: bb5509bc-df91-47f6-9a88-ef2e512040fd
+		summarizeBy: sum
+		sourceColumn: slots_collected
+
+	column slot_coverage_pct
+		dataType: double
+		lineageTag: c025a9e9-4203-4512-8e11-f0113782bf94
+		summarizeBy: none
+		sourceColumn: slot_coverage_pct
+
+	column rows_received
+		dataType: int64
+		lineageTag: c1282309-a4ac-45c1-b170-b37440d31d78
+		summarizeBy: sum
+		sourceColumn: rows_received
+
+	column rows_valid
+		dataType: int64
+		lineageTag: 8fd95a35-eeae-4f80-bb9b-0dd06f197bba
+		summarizeBy: sum
+		sourceColumn: rows_valid
+
+	column rows_quarantined
+		dataType: int64
+		lineageTag: 18f233d8-29d0-4123-9363-16ae0317d3f1
+		summarizeBy: sum
+		sourceColumn: rows_quarantined
+
+	column duplicates_dropped
+		dataType: int64
+		lineageTag: b817969a-97b2-455f-b1d5-9e1c383e3aa9
+		summarizeBy: sum
+		sourceColumn: duplicates_dropped
+
+	column departures_in_silver
+		dataType: int64
+		lineageTag: d7334a66-a76f-4a75-8163-b2e988142a65
+		summarizeBy: sum
+		sourceColumn: departures_in_silver
+
+	column quarantined_missing_planned_time
+		dataType: int64
+		lineageTag: beb0fded-d3c8-4b06-8667-8c4e84c1fb15
+		summarizeBy: sum
+		sourceColumn: quarantined_missing_planned_time
+
+	column quarantined_implausible_delay
+		dataType: int64
+		lineageTag: 7d13a1c6-048e-4cfd-903e-5ddd3d4f856e
+		summarizeBy: sum
+		sourceColumn: quarantined_implausible_delay
+
+	column quarantined_out_of_scope_product
+		dataType: int64
+		lineageTag: 453bdcd6-ad17-4865-8cca-c069e59ca93d
+		summarizeBy: sum
+		sourceColumn: quarantined_out_of_scope_product
+
+	column quarantined_bad_coordinates
+		dataType: int64
+		lineageTag: 137d9e6c-e922-4fed-9002-ef6401965d08
+		summarizeBy: sum
+		sourceColumn: quarantined_bad_coordinates
+
+	column quarantined_not_an_object
+		dataType: int64
+		lineageTag: e054af69-5e09-4f34-8495-7879021137b8
+		summarizeBy: sum
+		sourceColumn: quarantined_not_an_object
+
+	column quarantined_weather_reading
+		dataType: int64
+		lineageTag: b0bb043a-0cb5-4ed9-a7c7-83d48e074e6c
+		summarizeBy: sum
+		sourceColumn: quarantined_weather_reading
+
+	column quarantined_other
+		dataType: int64
+		lineageTag: d8e8abb2-c45c-414d-ae88-411e5fc90661
+		summarizeBy: sum
+		sourceColumn: quarantined_other
+
+	partition mart_data_quality = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse, [Role = SnowflakeRole]),
+					GoldDb = Source{[Name = "PROD", Kind = "Database"]}[Data],
+					MartsSchema = GoldDb{[Name = "MARTS", Kind = "Schema"]}[Data],
+					RawTable = MartsSchema{[Name = "MART_DATA_QUALITY", Kind = "Table"]}[Data],
+					// Snowflake returns UPPER-CASE column names; lower-case them to match the model.
+					Lowered = Table.TransformColumnNames(RawTable, Text.Lower),
+					// Keep real data only (the practice dataset is flagged is_synthetic).
+					RealOnly = Table.SelectRows(Lowered, each [is_synthetic] <> true),
+					// Keep only the columns the model uses (trip hashes and technical keys are left out).
+					Chosen = Table.SelectColumns(RealOnly, {"quality_key", "date", "is_partial_day", "polls_expected", "polls_logged", "polls_ok", "polls_ok_empty", "polls_error", "stations_skipped_budget", "polls_served_by_fallback", "polls_hit_result_cap", "coverage_pct", "slots_expected", "slots_collected", "slot_coverage_pct", "rows_received", "rows_valid", "rows_quarantined", "duplicates_dropped", "departures_in_silver", "quarantined_missing_planned_time", "quarantined_implausible_delay", "quarantined_out_of_scope_product", "quarantined_bad_coordinates", "quarantined_not_an_object", "quarantined_weather_reading", "quarantined_other"}),
+					Typed = Table.TransformColumnTypes(Chosen, {{"quality_key", type text}, {"date", type date}, {"is_partial_day", type logical}, {"polls_expected", Int64.Type}, {"polls_logged", Int64.Type}, {"polls_ok", Int64.Type}, {"polls_ok_empty", Int64.Type}, {"polls_error", Int64.Type}, {"stations_skipped_budget", Int64.Type}, {"polls_served_by_fallback", Int64.Type}, {"polls_hit_result_cap", Int64.Type}, {"coverage_pct", type number}, {"slots_expected", Int64.Type}, {"slots_collected", Int64.Type}, {"slot_coverage_pct", type number}, {"rows_received", Int64.Type}, {"rows_valid", Int64.Type}, {"rows_quarantined", Int64.Type}, {"duplicates_dropped", Int64.Type}, {"departures_in_silver", Int64.Type}, {"quarantined_missing_planned_time", Int64.Type}, {"quarantined_implausible_delay", Int64.Type}, {"quarantined_out_of_scope_product", Int64.Type}, {"quarantined_bad_coordinates", Int64.Type}, {"quarantined_not_an_object", Int64.Type}, {"quarantined_weather_reading", Int64.Type}, {"quarantined_other", Int64.Type}})
+				in
+					Typed
+

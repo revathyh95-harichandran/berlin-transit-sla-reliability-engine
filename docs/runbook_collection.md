@@ -109,7 +109,7 @@ $env:SNOWFLAKE_ACCOUNT = "<your account identifier from Snowsight>"
 
 # 2. Load the private key from its file into an environment variable. Get-Content -Raw reads the
 #    whole file as one piece of text. The key is never printed to the screen.
-$env:SNOWFLAKE_PRIVATE_KEY = Get-Content -Raw "$HOME\.snowflake\svc_ingest_key.p8"
+$env:SNOWFLAKE_PRIVATE_KEY = Get-Content -Raw "$HOME\.snowflake_keys\rsa_key.p8"
 
 # 3. Run the same collector loop as the scheduled shifts, for at most 180 minutes.
 .\.venv\Scripts\python.exe -m ingestion.collector_loop --target prod --max-runtime-minutes 180

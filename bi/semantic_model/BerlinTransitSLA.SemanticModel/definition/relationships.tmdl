@@ -1,0 +1,36 @@
+relationship fct_departures_date_key_to_dim_date
+	fromColumn: fct_departures.date_key
+	toColumn: dim_date.date_key
+
+relationship fct_departures_line_key_to_dim_line
+	fromColumn: fct_departures.line_key
+	toColumn: dim_line.line_key
+
+relationship fct_departures_stop_key_to_dim_stop
+	fromColumn: fct_departures.stop_key
+	toColumn: dim_stop.stop_key
+
+relationship fct_departures_bezirk_key_to_dim_bezirk
+	fromColumn: fct_departures.bezirk_key
+	toColumn: dim_bezirk.bezirk_key
+
+relationship fct_departures_weather_hour_key_to_dim_weather_hour
+	fromColumn: fct_departures.weather_hour_key
+	toColumn: dim_weather_hour.weather_hour_key
+
+relationship fct_departures_hour_profile_key_to_dim_hour_profile
+	fromColumn: fct_departures.hour_profile_key
+	toColumn: dim_hour_profile.hour_profile_key
+
+relationship mart_sla_breach_summary_date_key_to_dim_date
+	fromColumn: mart_sla_breach_summary.date_key
+	toColumn: dim_date.date_key
+
+relationship mart_sla_breach_summary_bezirk_name_to_dim_bezirk
+	fromColumn: mart_sla_breach_summary.bezirk_name
+	toColumn: dim_bezirk.bezirk_name
+
+relationship mart_data_quality_date_to_dim_date
+	fromColumn: mart_data_quality.date
+	toColumn: dim_date.date
+

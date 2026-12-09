@@ -1,0 +1,18 @@
+/// Snowflake account host name. Replace the placeholder with your own (for example myorg-myaccount.snowflakecomputing.com).
+expression SnowflakeServer = "YOUR_ORG-YOUR_ACCOUNT.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7082f8ed-0f50-42b0-b80d-da139a97bb8f
+
+	annotation PBI_ResultType = Text
+
+/// Warehouse (compute engine) used by the refresh.
+expression SnowflakeWarehouse = "TRANSIT_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 140769d7-4dfb-4edc-b288-01c6bd77af01
+
+	annotation PBI_ResultType = Text
+
+/// Snowflake role used by the refresh. Read-only on the PROD database.
+expression SnowflakeRole = "BI_READER_ROLE" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 625177bc-fbad-4b36-b8d6-dad5106e52c4
+
+	annotation PBI_ResultType = Text
+
