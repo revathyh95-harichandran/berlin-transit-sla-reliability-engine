@@ -125,3 +125,12 @@ What I changed:
   per Berlin day. Below 70 % the health status turns AMBER, and below 30 % it turns RED.
 - **End of collection.** Collection stops on 2026-12-07, when I disable both workflows. The Snowflake trial has
   no payment method attached, so it cannot incur charges.
+
+## 10. Update (2026-12-09): masking policy is attached
+
+The GDPR note in section 7 described the masking policy as defined but not yet attached. That was true when the
+decision was written, and the original wording stays above. As of 2026-12-09 the policy is attached to
+`PROD.MARTS.FCT_DEPARTURES.trip_id_hash` and `vehicle_trip_number_hash`. Queried as `BI_READER_ROLE`, both columns
+return `***MASKED***`, and `TRANSFORM_ROLE` sees the real hashes. A dbt post-hook re-attaches the policy on every
+Snowflake build. The policy checks the roles active in the session, so a session that also holds an admin role as a
+secondary role would still see the values; the Power BI login holds only `BI_READER_ROLE`.

@@ -52,10 +52,20 @@ FROM PROD.MARTS.FCT_DEPARTURES
 LIMIT 3;
 
 -- Step 4: the report reader must see ***MASKED*** instead.
+-- Switch off secondary roles first. A worksheet often keeps all of my roles active in the
+-- background, and the policy (IS_ROLE_IN_SESSION) counts those, so an admin role would still
+-- unmask the values. Like showing a student card at the staff-room door while still holding a
+-- staff badge in the other hand. The Power BI login only has BI_READER_ROLE, so it always sees
+-- masked values.
+USE SECONDARY ROLES NONE;
 USE ROLE BI_READER_ROLE;
-SELECT trip_id_hash, vehicle_trip_number_hash
+SELECT
+    CURRENT_ROLE() AS my_role,
+    trip_id_hash,
+    vehicle_trip_number_hash
 FROM PROD.MARTS.FCT_DEPARTURES
 LIMIT 3;
 
--- Step 5: switch back to the transform role.
+-- Step 5: switch back to the transform role and the usual secondary roles.
+USE SECONDARY ROLES ALL;
 USE ROLE TRANSFORM_ROLE;

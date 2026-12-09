@@ -150,6 +150,11 @@ ID always gives the same code, but nobody can read the ID back from the code. Th
 (Frankfurt). The reporting login is read-only and can see only the Gold layer. The laptop copy keeps a 14-day
 rolling window, and production keeps the full history.
 
+Governance talking point: in Snowflake a masking policy is attached to the two hashed ID columns. The reporting role
+sees `***MASKED***` in those columns, like a visitor who only sees the stars on a bank statement. I would be careful
+to say that the policy checks the roles active in the session, so a session that also holds an admin role as a
+secondary role would still see the values.
+
 **What would you change if this went to production for real?**
 GitHub Actions did the real scheduling. My Airflow DAG is written and validated in CI, but it is a design that
 has not yet run in production. In a production setup I would run the DAG as the scheduler, and I would run the

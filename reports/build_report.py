@@ -697,7 +697,9 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
     # 9. Data quality and governance
     slide = new_slide(prs, "Data quality and GDPR governance", (
         "Data quality means: did the collector run, were the rows valid, and did the tests pass before anyone saw "
-        "the numbers. Governance means: who can read what, where the data lives, and how identifiers are protected."))
+        "the numbers. Governance means: who can read what, where the data lives, and how identifiers are protected. "
+        "The trip and vehicle IDs are hashed, and a Snowflake masking policy is attached to those two columns, so the "
+        "reporting login sees masked values only."))
     add_text(slide, "Data quality", Inches(0.6), Inches(1.3), Inches(6.0), Inches(0.5), size=20, bold=True,
              colour=COLOUR_HIGH)
     add_bullets(slide, [
@@ -712,7 +714,8 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
     add_bullets(slide, [
         "No personal data: timetables, delays and weather only, no passengers or staff.",
         "Trip and vehicle IDs are SHA-256 hashed with a secret salt. A hash is a fingerprint: the same ID always "
-        "gives the same code, and the ID cannot be read back.",
+        "gives the same code, and the ID cannot be read back. A masking policy is attached to both hashed columns, "
+        "so the reporting login sees ***MASKED*** instead.",
         "EU region: Snowflake on AWS eu-central-1 (Frankfurt). The laptop copy stays on my machine.",
         "Access by role: the reporting login can only read the Gold layer, like a library card for one reading room. "
         "Row-level security shows each district manager only their district.",

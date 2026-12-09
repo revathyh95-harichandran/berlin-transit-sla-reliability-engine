@@ -65,3 +65,19 @@ instead of today's broken ones.
 - `logs/pipeline_health.json` records whether the last refresh was triggered or blocked.
 - If a future project truly needs near-real-time data, I will revisit this with a new ADR (e.g. a small
   DirectQuery or composite model only for that one table).
+
+## 8. Update (2026-12-09): masking policy is attached
+
+The GDPR note in section 6 described the masking policy as defined but not yet attached. That was true when the
+decision was written, and I have left the original wording as it was. As of 2026-12-09 the policy is attached.
+
+- **What is attached:** `PROD.GOVERNANCE.MASK_TECHNICAL_ID` sits on `PROD.MARTS.FCT_DEPARTURES.trip_id_hash` and
+  `vehicle_trip_number_hash`. A check in Snowflake returns two rows for this policy.
+- **What the reporting login sees:** queried as `BI_READER_ROLE`, both columns show `***MASKED***`. The pipeline
+  role `TRANSFORM_ROLE` still sees the real hashes. Think of it as a privacy sticker on a bank statement: the
+  bank clerk can read every line, a visitor only sees the stars.
+- **How it stays attached:** a dbt post-hook (macro `apply_technical_id_masking`) re-attaches the policy on every
+  Snowflake build, including after a `--full-refresh` that recreates the table. On DuckDB the hook does nothing.
+- **Limit to know about:** the policy checks the roles active in the session (`IS_ROLE_IN_SESSION`). Someone whose
+  session also holds an admin role as a secondary role would still see the values. The Power BI login holds only
+  `BI_READER_ROLE`, so it sees masked values.

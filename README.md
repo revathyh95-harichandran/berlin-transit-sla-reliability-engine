@@ -131,8 +131,10 @@ are built from. Real data only. These are correlations in a short window: they s
 ## Access control
 
 The Power BI report connects with a read-only reporting login. Its role can read the Gold layer and nothing
-else. Trip and vehicle IDs are replaced by salted SHA-256 hashes in the data. A masking policy is defined in
-`infra/rbac_masking.sql`, but it is not yet attached to any column, so it does not hide anything today.
+else. Trip and vehicle IDs are replaced by salted SHA-256 hashes in the data. A masking policy
+(`PROD.GOVERNANCE.MASK_TECHNICAL_ID`, created in `infra/rbac_masking.sql`) is attached to the two hashed ID columns
+in `PROD.MARTS.FCT_DEPARTURES`. Like a privacy sticker on a bank statement, it shows the real hash to the pipeline
+role and `***MASKED***` to the reporting login. A dbt post-hook re-attaches it on every Snowflake build.
 Row-level security lets a district
 manager see only their own district. The screenshots below show a district manager's
 view (demo role limited to one district).
