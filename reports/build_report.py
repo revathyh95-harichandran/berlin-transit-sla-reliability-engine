@@ -31,6 +31,7 @@ import matplotlib
 
 matplotlib.use("Agg")  # draw to files only, no windows pop up
 
+import matplotlib.image as mpimg  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from pptx import Presentation  # noqa: E402
@@ -196,7 +197,10 @@ def chart_on_time_by_day(metrics: dict[str, Any], path: Path) -> Path:
     # Tick labels are turned at an angle so that each one can carry its coverage status in full.
     labels = []
     for day in days:
-        if day["confidence"] == "partial":
+        if day.get("is_partial_day"):
+            # The day was still running at export time, so its coverage is measured against the slots so far.
+            labels.append(f"{day_label(day['date'])} - in progress")
+        elif day["confidence"] == "partial":
             labels.append(f"{day_label(day['date'])} - partial coverage")
         elif day["confidence"] == "thin":
             labels.append(f"{day_label(day['date'])} - thin coverage")
@@ -247,7 +251,7 @@ def chart_top_lines(metrics: dict[str, Any], path: Path) -> Path:
         ax.set_yticklabels(labels, fontsize=9)
         ax.set_xlim(0, max(rates) * 1.45 if max(rates) > 0 else 10)
         top = lines[0]
-        headline = (f"{top['line_name']} ({top['mode_label']}) breached the 5-minute SLA most often: "
+        headline = (f"Line {top['line_name']} ({top['mode_label']}) breached the 5-minute SLA most often: "
                     f"{pct(top['breach_rate_pct'])} of rated departures")
     else:
         headline = "No line reached the minimum sample size in the high-confidence window"
@@ -317,7 +321,8 @@ def chart_by_hour(metrics: dict[str, Any], path: Path) -> Path:
     ax.legend(loc="upper left", fontsize=9, frameon=False)
     top = add_headline(
         fig, headline,
-        f"Filled marker = data-driven peak hour (busiest 25 % of hours for that day type). {peak_line}",
+        "Filled marker = peak hour, meaning one of the busiest 25 % of hours by scheduled departures for that "
+        f"day type (busy is not the same as late). {peak_line}",
     )
     return save_figure(fig, path, top=top)
 
@@ -349,8 +354,9 @@ def chart_by_bezirk(metrics: dict[str, Any], path: Path) -> Path:
     ax.set_xlabel("SLA breach rate (%)")
     ax.grid(axis="x", alpha=0.3)
     ax.spines[["top", "right"]].set_visible(False)
-    top = add_headline(fig, headline, f"Breach rate by district of the stop, {window}. "
-                                      "Grey = stop outside every district outline.")
+    grey_note = " Grey = stop outside every district outline." if any(
+        row["bezirk_name"] == "Unknown" for row in rows) else ""
+    top = add_headline(fig, headline, f"Breach rate by district of the stop, {window}.{grey_note}")
     return save_figure(fig, path, top=top)
 
 
@@ -371,7 +377,10 @@ def chart_weather(metrics: dict[str, Any], path: Path) -> Path:
     ax.set_xticklabels(labels)
     clear = next((row for row in rows if row["weather_condition"] == "clear"), None)
     clear_share = clear["share_of_scheduled_pct"] if clear else None
-    if clear_share is not None:
+    if clear_share is not None and clear_share >= 99.95:
+        headline = ("Weather is low confidence: every departure in the window fell in a clear hour, "
+                    "so rain and snow cannot be compared at all")
+    elif clear_share is not None:
         headline = (f"Weather is low confidence: {pct(clear_share, 0)} of departures happened in clear hours, "
                     "so rain and snow cannot be compared reliably")
     else:
@@ -429,6 +438,7 @@ def add_bullets(slide, bullets: list[str], left, top, width, height, size: int =
     box = slide.shapes.add_textbox(left, top, width, height)
     frame = box.text_frame
     frame.word_wrap = True
+    bullets = [item for item in bullets if item]  # skip blank items, so no empty bullet appears
     for index, item in enumerate(bullets):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.text = f"•  {item}"
@@ -475,7 +485,13 @@ def add_chart_slide(prs: Presentation, title: str, notes: str, image: Path, side
                     footer: str):
     """A slide with one chart on the left and three short bullets on the right."""
     slide = new_slide(prs, title, notes)
-    slide.shapes.add_picture(str(image), Inches(0.5), Inches(1.35), width=Inches(8.4))
+    # Keep the picture above the footer line (6.95 in). Work out the width from the picture's shape.
+    pixel_height, pixel_width = mpimg.imread(str(image)).shape[:2]
+    aspect = pixel_width / pixel_height
+    width_in = 8.4
+    if width_in / aspect > 5.4:
+        width_in = 5.4 * aspect
+    slide.shapes.add_picture(str(image), Inches(0.5), Inches(1.35), width=Inches(width_in))
     add_bullets(slide, side_bullets, Inches(9.1), Inches(1.5), Inches(3.9), Inches(5.0), size=15)
     add_footer(slide, footer)
     return slide
@@ -515,7 +531,7 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
     hc_window = window_label(meta["high_confidence_window"]["start"], meta["high_confidence_window"]["end"])
     data_window = window_label(meta["data_window"]["start"], meta["data_window"]["end"])
     source_footer = (f"Source: PROD.MARTS, real data only. Export {meta['export_timestamp_utc']}. "
-                     "High-confidence window = 3 to 5 Dec 2026.")
+                     f"High-confidence window = {hc_window} 2026.")
 
     high_days = [day for day in daily if day["confidence"] == "high"]
     coverage_range = range_text([day["slot_coverage_pct"] for day in high_days if day["slot_coverage_pct"] is not None])
@@ -534,10 +550,11 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
     weekday_off = peak_map.get(("weekday", False))
     weekend_days = meta["high_confidence_days_by_day_type"].get("weekend_or_holiday", 0)
 
+    # The three weekday hours with the highest breach rate, whether or not they are flagged as peak hours.
     weekday_hours = [row for row in metrics["by_hour"]
-                     if row["day_type"] == "weekday" and row["is_peak_hour"] and row["breach_rate_pct"] is not None]
-    top_peak_hours = sorted(weekday_hours, key=lambda row: row["breach_rate_pct"], reverse=True)[:3]
-    peak_hour_text = ", ".join(f"{row['hour_of_day']:02d}:00" for row in top_peak_hours) or "n/a"
+                     if row["day_type"] == "weekday" and row["breach_rate_pct"] is not None]
+    top_weekday_hours = sorted(weekday_hours, key=lambda row: row["breach_rate_pct"], reverse=True)[:3]
+    peak_hour_text = ", ".join(f"{row['hour_of_day']:02d}:00" for row in top_weekday_hours) or "n/a"
 
     no_realtime_pct = (round(100.0 * totals["no_realtime_departures"] / totals["scheduled_departures"], 1)
                        if totals["scheduled_departures"] else None)
@@ -552,8 +569,8 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
              size=44, bold=True)
     add_text(slide, "Where, when and why do trains, trams and buses miss the 5-minute promise?",
              Inches(0.8), Inches(3.5), Inches(11.5), Inches(0.8), size=22, colour=COLOUR_HIGH)
-    add_text(slide, f"Executive briefing  |  Real departures collected {data_window} 2026  |  "
-             f"High-confidence core: {hc_window} 2026",
+    add_text(slide, f"Executive briefing  |  Real departures {data_window} 2026  |  "
+             f"Core window {hc_window} 2026",
              Inches(0.8), Inches(4.5), Inches(11.5), Inches(0.6), size=16, colour=COLOUR_NEUTRAL)
     slide.notes_slide.notes_text_frame.text = (
         "This briefing answers three questions: where, when and why departures run late. "
@@ -613,8 +630,11 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
         "collection, so their numbers are less reliable. The grey bars underneath show how complete each day was.",
         charts["on_time_by_day"],
         [f"Core days ({hc_window}): on-time {pct(totals['on_time_pct'])}, slot coverage {coverage_range}.",
-         f"Thin days ({thin_range} slot coverage) are a test run, not a result.",
-         "Partial days are hatched: read them as a rough guide."],
+         f"Thin days ({thin_range} slot coverage) are too incomplete to support any conclusion.",
+         "Partial days are hatched: read them as a rough guide.",
+         (f"{day_label(daily[-1]['date'])} was still running at export: {daily[-1]['slots_collected']} of "
+          f"{daily[-1]['slots_expected']} slots so far, so its {pct(daily[-1]['slot_coverage_pct'], 0)} is "
+          "measured against those slots only." if daily[-1].get("is_partial_day") else "")],
         source_footer)
 
     add_chart_slide(
@@ -633,10 +653,10 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
         "Peak hours are data-driven: they are the busiest 25 % of hours for each day type. Filled markers show "
         "peak hours. The weekend line is based on one day, so treat it with care.",
         charts["by_hour"],
-        [(f"Weekday peak hours {pct(weekday_peak['breach_rate_pct'])} vs off-peak "
+        [(f"Busiest (peak) weekday hours {pct(weekday_peak['breach_rate_pct'])} vs quieter hours "
           f"{pct(weekday_off['breach_rate_pct'])}." if weekday_peak and weekday_off else
           "Peak comparison not available."),
-         f"Worst weekday peak hours: {peak_hour_text}.",
+         f"Worst weekday hours by breach rate: {peak_hour_text}. Peak is about volume, not lateness.",
          f"Weekend or holiday: {weekend_days} day in the window, so the weekend pattern is not yet proven."],
         source_footer)
 
@@ -654,10 +674,12 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
 
     add_chart_slide(
         prs, "Root cause 5: weather (low confidence)",
-        "Weather comes from hourly Berlin weather data. When most hours are clear, the rain and snow groups are too "
-        "small to compare fairly. The chart is kept to show what is still missing.",
+        "Weather comes from hourly Berlin weather data. When nearly every departure falls in a clear hour, the rain "
+        "and snow groups are too small to compare fairly. The chart is kept to show what is still missing.",
         charts["by_weather"],
-        ["LOW CONFIDENCE: most departures happened in clear hours.",
+        [("LOW CONFIDENCE: every departure in the window happened in a clear hour."
+          if clear_share is not None and clear_share >= 99.95
+          else "LOW CONFIDENCE: most departures happened in clear hours."),
          f"Clear hours: {pct(clear_share, 0)} of departures." if clear_share is not None else
          "Clear-hour share not available.",
          "Next step: collect more rainy and snowy days before drawing conclusions."],
@@ -693,9 +715,10 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
     recommendations = [
         (f"Start the reliability review with the top three lines: "
          f"{', '.join(row['line_name'] for row in top_lines[:3]) or 'not enough data yet'}."),
-        f"Test extra timetable buffer or vehicles at the weekday peak hours {peak_hour_text}.",
-        (f"Ask the operator to review the stops in {worst_bezirk['bezirk_name']}, the district with the highest "
-         "breach rate." if worst_bezirk else "Review district performance once more districts have data."),
+        f"Test extra timetable buffer or vehicles in the weekday hours with the highest breach rate ({peak_hour_text}).",
+        (f"Ask the operator to review {worst_bezirk['bezirk_name']}, the district with the highest breach rate. "
+         "Each district is judged from only two polled stations, so confirm on the ground first."
+         if worst_bezirk else "Review district performance once more districts have data."),
         "Treat weather as a hypothesis until rainy and snowy days are collected at a fair sample size.",
         "Show every daily figure with its coverage label, so partial days are never read as complete.",
     ]
@@ -722,9 +745,10 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
         left = 0.6 + index * (box_width + gap)
         add_flow_box(slide, text, left, 1.5, box_width, colour)
     add_bullets(slide, [
-        "Next: refresh the Power BI import after each full run, and archive a copy of the .pbix before the trial ends.",
+        "Next: refresh the Power BI import after each full run, and keep a dated copy of the .pbix file.",
         "Next: collect a second window to confirm the weekend pattern and the rain and snow effects.",
-        "Next: move the collectors to a scheduled Airflow DAG, which is already written and checked in CI.",
+        "Scheduling: GitHub Actions ran the real collections. The Airflow DAG is written and validated in CI "
+        "but is not yet the live scheduler.",
     ], Inches(0.6), Inches(3.2), Inches(12.1), Inches(3.4), size=18)
     add_footer(slide, source_footer)
 

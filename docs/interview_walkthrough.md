@@ -11,9 +11,10 @@ passed, it is gone. So I built a pipeline that records every departure at 24 sta
 weather for each hour, and loads it into Snowflake in Frankfurt. dbt turns the raw records into a clean
 star schema, with tests that stop the pipeline before a bad number reaches the report. The Power BI report
 shows where, when and why departures run more than five minutes late. I collected data from 24 November to
-8 December 2026. The most reliable core is 3 to 5 December, with collector coverage of 95 to 98 %. The result
-I am most careful about is the weather finding: almost every hour was clear, so I label it low confidence
-instead of over-selling it. The collection ran on free tiers and a Snowflake trial, all data stays in the EU,
+8 December 2026. The most reliable core is 3 to 5 December, with collector coverage of 95 to 98 %, and on those
+days 4.4 % of rated departures were more than five minutes late. The result I am most careful about is the
+weather finding: every departure in the window fell in a clear hour, so I cannot compare rain or snow at all,
+and I label it low confidence instead of over-selling it. The collection ran on free tiers and a Snowflake trial, all data stays in the EU,
 and no personal data is stored."
 
 Everyday version for a non-technical listener: "It is like counting buses at 24 bus stops every quarter hour,
@@ -52,7 +53,12 @@ and 95 % on 3, 4 and 5 December. Coverage on the other days shows the gaps hones
 if one person is late or sick, the next one is already on duty. And the station keeps a daily log of who was on
 duty, so a missing shift shows up in the log instead of going unnoticed.
 
-<!-- RESULT: final coverage per day and the number of runs covered, from summary_metrics.json -->
+The export counts two things: 15-minute slots with at least one answer, and individual station polls. Slot
+coverage per day, from `reports/summary_metrics.json`: 3 December 96 % (92 of 96 slots), 4 December 98 %
+(94 of 96), 5 December 95 % (91 of 96). Station polls answered on those days: 2,205, 2,242 and 2,184 out of
+2,304 scheduled (24 stations times 96 polls). The fallback source answered 5 polls on 3 December and 23 on
+4 December, and 3 and 14 polls failed on those days. The 8 December figure (47 %) is measured against the
+49 slots that had elapsed when the export ran, because the day was still running.
 
 ## 3. Problem 2: the circuit breaker stopped the pipeline on 5 December
 
@@ -84,7 +90,10 @@ the sheet was closed. The new rule is: every evening, compare each day's receipt
 re-count any day where the two differ. The fuse box (the circuit breaker) cut power before the wrong total went
 on the wall.
 
-<!-- RESULT: number of runs since the fix and their status, from the workflow history -->
+Since the fix was merged on 6 December, the status I can point to is this. The manual production transform
+on 6 December at 13:45 Berlin time finished green. The final manual run (number 32) on 8 December at
+12:10 Berlin time also succeeded. These two results come from my project tracker. I did not re-check the
+GitHub run history for this page.
 
 ## 4. Problem 3: the CI tests started failing with the calendar
 
@@ -142,8 +151,9 @@ ID always gives the same code, but nobody can read the ID back from the code. Th
 rolling window, and production keeps the full history.
 
 **What would you change if this went to production for real?**
-I would move the collector from GitHub Actions to the scheduled Airflow DAG I already wrote and check in CI, and
-I would run the coverage status check after every run, so a drop below 70 % is seen the same day. I would also
+GitHub Actions did the real scheduling. My Airflow DAG is written and validated in CI, but it is a design that
+has not yet run in production. In a production setup I would run the DAG as the scheduler, and I would run the
+coverage status check after every run, so a drop below 70 % is seen the same day. I would also
 add a second data window to confirm the weekend pattern.
 
 ## 6. What I would do next

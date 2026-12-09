@@ -89,36 +89,51 @@ flowchart LR
 
 - **Collected:** 24 November to 8 December 2026, Berlin time.
 - **High-confidence core:** Thursday 3 to Saturday 5 December. Collector coverage was 95 to 98 % on these days.
-- **Partial coverage:** 1, 2, 6, 7 and 8 December. Coverage was 47 % on 1 December, 74 % on 2 December,
-  and 65 to 68 % on 6 and 7 December. 8 December was still partial when collection ended. Charts hatch these
-  days and label them.
+- **Partial coverage:** 1, 2, 6 and 7 December. Slot coverage was 47 % on 1 December, 74 % on 2 December,
+  and 65 to 68 % on 6 and 7 December. Charts hatch these days and label them.
+- **In progress:** 8 December was still running at export time. Its 47 % is 23 of the 49 slots that had
+  elapsed so far, not of a full 96-slot day.
 - **Thin:** 24 to 30 November. Only 1 to 4 % of slots were collected, because the collector was still being
   built. Use these days as a test run, not as evidence.
-- **Weather is low confidence.** Almost every hour in the window was clear, so rain and snow cannot yet be
-  compared fairly.
+- **Weather is low confidence.** All 128,242 scheduled departures in the core window fell in hours the weather
+  rule calls clear. The export contains no rain, snow or strong-wind hours in the window, so rain and snow
+  cannot be compared at all.
 - **Weekend evidence is thin.** The core window holds one weekend day (Saturday 5 December).
-- **Real and practice data are kept apart.** A generated practice dataset exists for testing. It is flagged
-  and never mixed into the headline numbers.
+- **Real data only.** The export reads real rows only (`is_synthetic = false`). Synthetic test data is never in
+  the numbers in this README.
 - **Caveat on the early days.** Before 30 November the API returned at most 50 departures per request, so the
   busiest stations were under-counted. Results from that period are marked in the data.
 
 ## Key results
 
-Final numbers come from the export in `reports/summary_metrics.json`, which the report and deck are built from.
+Headline numbers use the high-confidence core, **3 to 5 December 2026** (three days: two weekdays and one
+Saturday, confidence high). They come from `reports/summary_metrics.json`, the same file the charts and deck
+are built from. Real data only. These are correlations in a short window: they show where to look, not why.
 
-- Scheduled departures in the core window: <!-- RESULT: total scheduled departures, 3 to 5 Dec -->
-- On-time share (within 5 minutes): <!-- RESULT: on-time % in the core window -->
-- SLA breach rate: <!-- RESULT: breach rate % in the core window -->
-- Worst line by breach rate: <!-- RESULT: top line, mode and breach rate -->
-- Worst district by breach rate: <!-- RESULT: Bezirk with the highest breach rate -->
-- Weekday peak hours versus off-peak: <!-- RESULT: peak vs off-peak breach rate -->
-- Weather effect: <!-- RESULT: keep as "low confidence" unless the sample grows -->
+- Scheduled departures: **128,242**
+- On-time share (no more than 5 minutes late): **95.6 %** of 114,711 rated departures
+- SLA breach rate (more than 5 minutes late): **4.4 %**, which is 5,028 departures
+- Worst line by breach rate: **line 147 (bus), 30.8 %** (119 of 387 rated departures). Next come line 240
+  (bus) at 21.4 % and line 101 (bus) at 19.9 %. Buses are 46 % of rated departures but 71 % of breaches.
+- Worst district by breach rate: **Steglitz-Zehlendorf, 7.9 %** (718 of 9,065 rated). The lowest is
+  Friedrichshain-Kreuzberg at 2.0 %. Each district is judged from only two polled stations.
+- Weekday peak hours versus off-peak: **6.5 %** versus **3.5 %**. "Peak" means one of the busiest 25 % of hours
+  by scheduled departures, which is about volume, not lateness. The worst single weekday hour is 16:00 at 12.7 %.
+- Weather effect: **low confidence**. Every departure in the window fell in a clear hour, so no comparison
+  with rain or snow is possible yet.
+
+![On-time share and collector coverage per day](reports/charts/01_on_time_and_coverage_by_day.png)
+
+![Top 15 lines by breach rate](reports/charts/02_top_lines_breach_rate.png)
+
+![Breach rate by hour of day, weekday versus weekend](reports/charts/03_breach_rate_by_hour_weekday_weekend.png)
 
 ## Access control
 
 The Power BI report connects with a read-only reporting login. Its role can read the Gold layer and nothing
-else. Trip and vehicle IDs are replaced by salted SHA-256 hashes in the data, and a masking policy
-(`infra/rbac_masking.sql`) is defined to hide them from report readers. Row-level security lets a district
+else. Trip and vehicle IDs are replaced by salted SHA-256 hashes in the data. A masking policy is defined in
+`infra/rbac_masking.sql`, but it is not yet attached to any column, so it does not hide anything today.
+Row-level security lets a district
 manager see only their own district. The screenshots below show a district manager's
 view (demo role limited to one district).
 
