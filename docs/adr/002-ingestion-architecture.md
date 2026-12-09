@@ -83,7 +83,7 @@ the size of the job.
   - GitHub Actions is free for public repositories. Out-of-pocket cost: **€0**.
 - **GDPR / DSGVO:**
   - The data has **no personal data**: timetables, delays and weather, with no passengers or staff.
-  - Trip and vehicle IDs are still SHA-256 hashed with a salt in Silver, and masked for `BI_READER_ROLE`.
+  - Trip and vehicle IDs are still SHA-256 hashed with a salt in Silver. A masking policy for them is defined, but not yet attached to a column.
   - All storage stays in the EU: Snowflake AWS eu-central-1 (Frankfurt), and DuckDB locally.
 
 ## 8. Consequences & follow-ups

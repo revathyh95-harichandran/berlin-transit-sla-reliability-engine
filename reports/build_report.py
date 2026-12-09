@@ -23,7 +23,7 @@ import json
 import math
 import sys
 import textwrap
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -560,6 +560,15 @@ def build_deck(metrics: dict[str, Any], charts: dict[str, Path], deck_path: Path
                        if totals["scheduled_departures"] else None)
 
     prs = Presentation()
+    # Replace the template's default document properties (author, description) with this project's own.
+    prs.core_properties.author = "Revathy Harichandran"
+    prs.core_properties.last_modified_by = "Revathy Harichandran"
+    prs.core_properties.comments = ""
+    prs.core_properties.title = "Berlin Transit SLA Reliability - Executive Briefing"
+    # Stamp the deck with the export time, so rebuilding from the same JSON gives the same file dates.
+    export_time = datetime.strptime(meta["export_timestamp_utc"], "%Y-%m-%dT%H:%M:%SZ")
+    prs.core_properties.created = export_time
+    prs.core_properties.modified = export_time
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 

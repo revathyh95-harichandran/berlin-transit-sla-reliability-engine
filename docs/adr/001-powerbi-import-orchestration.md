@@ -54,7 +54,8 @@ instead of today's broken ones.
   `AUTO_SUSPEND = 60`, the warehouse wakes up briefly, serves the refresh, and goes back to sleep. Locally I test
   the trigger with `DRY_RUN=True`, so development costs €0.
 - **GDPR / DSGVO:** the import only reads from the PROD layer, where personal identifiers are already SHA-256
-  hashed in Silver and sensitive columns are masked for `BI_READER_ROLE`. Data stays in the EU
+  hashed in Silver. A masking policy for technical IDs is defined and granted, but not yet attached to a
+  column. Data stays in the EU
   (Snowflake AWS eu-central-1, Frankfurt). Row-Level Security in the Power BI model further limits who sees which
   district.
 
