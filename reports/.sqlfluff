@@ -1,0 +1,21 @@
+# Run with: sqlfluff lint reports/summary_queries.sql --templater placeholder
+[sqlfluff]
+dialect = snowflake
+max_line_length = 120
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+# The export script fills these bind placeholders at run time. The values here only let
+# the linter read the query shape, the same way the real run does.
+[sqlfluff:templater:placeholder]
+param_style = pyformat
+window_start = '2026-11-24'
+window_end = '2026-12-08'
