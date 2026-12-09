@@ -3,7 +3,11 @@
         materialized='incremental',
         unique_key='departure_sk',
         incremental_strategy='merge',
-        on_schema_change='append_new_columns'
+        on_schema_change='append_new_columns',
+        post_hook=[
+            "{{ apply_technical_id_masking('trip_id_hash') }}",
+            "{{ apply_technical_id_masking('vehicle_trip_number_hash') }}"
+        ]
     )
 }}
 

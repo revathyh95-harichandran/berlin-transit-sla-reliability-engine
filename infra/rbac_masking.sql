@@ -152,7 +152,8 @@ GRANT ROLE INGEST_ROLE TO USER SVC_INGEST;
 -- hashed in Silver. This policy hides even the hashed IDs from report readers:
 -- only the transform role (and admins) see the real value; everyone else sees
 -- '***MASKED***'. Like a bank statement that only shows the last digits.
--- The policy is attached to columns later, when dbt has created the tables.
+-- The policy is attached to the two hashed ID columns of PROD.MARTS.FCT_DEPARTURES by a dbt
+-- post-hook (macro apply_technical_id_masking), and once by hand with infra/attach_masking.sql.
 -- -----------------------------------------------------------------------------
 CREATE MASKING POLICY IF NOT EXISTS PROD.GOVERNANCE.MASK_TECHNICAL_ID
     AS (val STRING) RETURNS STRING ->

@@ -227,6 +227,11 @@ Poll status values are `ok`, `ok_empty`, `skipped_budget` and `error`. DST days 
 can read a name from it. The raw IDs are not present in any Gold table, and the quarantine payload (which holds them)
 is not carried out of RAW.
 
+On top of the hashes, the Snowflake masking policy `PROD.GOVERNANCE.MASK_TECHNICAL_ID` is attached to
+`trip_id_hash` and `vehicle_trip_number_hash` in `PROD.MARTS.FCT_DEPARTURES`. Queried as `BI_READER_ROLE`, both
+columns return `***MASKED***`; the pipeline role `TRANSFORM_ROLE` sees the hashes. A dbt post-hook re-attaches the
+policy on every Snowflake build.
+
 ## 7. Where things live
 
 - **Dev (DuckDB):** one catalog, schemas `dev_staging` (Silver) and `dev_marts` (Gold).
